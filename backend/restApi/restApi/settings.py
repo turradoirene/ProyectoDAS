@@ -50,6 +50,9 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "healthcheck",
+    "users",
+    "chat",
+    "usage",
 ]
 
 MIDDLEWARE = [
