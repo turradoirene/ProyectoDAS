@@ -30,4 +30,5 @@ urlpatterns = [
     path("api/healthcheck/", include("healthcheck.urls")),
     path("api/auth/login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/chats/", include("chat.urls")),
 ]
