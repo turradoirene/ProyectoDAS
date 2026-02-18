@@ -10,3 +10,20 @@ class HealthcheckView(APIView):
     )
     def get(self, request):
         return Response("Greetings from API Chat AI (DAS 2026)")
+    
+
+
+
+# class HealthcheckView(APIView):
+#     @extend_schema(
+#         description="Healthcheck endpoint",
+#         responses={200: "API is running"},
+#     )
+#     def get(self, request):
+    
+#         llm_response = call_ll([
+#             {"role": "assistant", "content": "Hola como puedo ayudar"},
+#             {"role": "user", "content": "Explícame qué es Docker en pocas líneas."},
+#         ])
+        
+#         return Response(f'IA: {llm_response}')
