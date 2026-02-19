@@ -63,16 +63,14 @@ class ChatDetailView(APIView):
 # ---------------------------
 # ENVIAR MENSAJE + IA
 # ---------------------------
-
 class SendMessageView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
-            request=SendMessageSerializer,
-            responses={200: dict},
-        )
+        request=SendMessageSerializer,
+        responses={200: dict},
+    )
     def post(self, request, chat_id):
-
         serializer = SendMessageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -81,23 +79,19 @@ class SendMessageView(APIView):
 
         chat = get_object_or_404(Chat, id=chat_id, user=user)
 
-        # 🔒 Control de uso
         usage = user.usage
-
         if usage.messages_used >= usage.messages_limit:
             return Response(
                 {"error": "Message limit reached"},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # Guardar mensaje usuario
         ChatMessage.objects.create(
             chat=chat,
             role=ChatMessage.ROLE_USER,
             content=content,
         )
 
-        # Obtener historial
         messages = chat.messages.order_by("created_at")
 
         llm_messages = [
@@ -105,21 +99,15 @@ class SendMessageView(APIView):
             for msg in messages
         ]
 
-        # Llamar al modelo
         llm_response = call_llm(llm_messages)
 
-        # Guardar respuesta IA
         ChatMessage.objects.create(
             chat=chat,
             role=ChatMessage.ROLE_ASSISTANT,
             content=llm_response,
         )
 
-        # Actualizar usage
         usage.messages_used += 1
         usage.save()
 
-        return Response(
-            {"response": llm_response},
-            status=status.HTTP_200_OK,
-        )
+        return Response({"response": llm_response})
