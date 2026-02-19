@@ -11,6 +11,9 @@ class ChatMessageSerializer(serializers.ModelSerializer):
 class CreateChatSerializer(serializers.Serializer):
     title = serializers.CharField(required=False, allow_blank=True)
 
+class SendMessageSerializer(serializers.Serializer):
+    content = serializers.CharField()
+
 class ChatSerializer(serializers.ModelSerializer):
     messages = ChatMessageSerializer(many=True, read_only=True)
 

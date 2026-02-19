@@ -9,7 +9,7 @@ from usage.models import Usage
 from ai.llm_service import call_llm
 
 from drf_spectacular.utils import extend_schema
-from .serializers import ChatSerializer, SendMessageSerializer, CreateChatSerializer
+from .serializers import ChatSerializer, SendMessageSerializer, CreateChatSerializer, SendMessageSerializer
 
 
 
@@ -66,7 +66,11 @@ class ChatDetailView(APIView):
 
 class SendMessageView(APIView):
     permission_classes = [permissions.IsAuthenticated]
-
+    
+    @extend_schema(
+        request=SendMessageSerializer,
+        responses={200: dict},
+    )
     def post(self, request, chat_id):
 
         serializer = SendMessageSerializer(data=request.data)
