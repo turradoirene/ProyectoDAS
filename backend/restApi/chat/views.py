@@ -67,6 +67,10 @@ class ChatDetailView(APIView):
 class SendMessageView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @extend_schema(
+            request=SendMessageSerializer,
+            responses={200: dict},
+        )
     def post(self, request, chat_id):
 
         serializer = SendMessageSerializer(data=request.data)
