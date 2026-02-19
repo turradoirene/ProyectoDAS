@@ -1,32 +1,74 @@
-from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, permissions
 from django.shortcuts import get_object_or_404
 
 from .models import Chat, ChatMessage
+from .serializers import ChatSerializer, SendMessageSerializer
 from usage.models import Usage
 from ai.llm_service import call_llm
 
-# Create your views here.
+
+# ---------------------------
+# LISTAR Y CREAR CHATS
+# ---------------------------
+
+class ChatListCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        chats = request.user.chats.all().order_by("-created_at")
+        serializer = ChatSerializer(chats, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        title = request.data.get("title", "")
+
+        chat = Chat.objects.create(
+            user=request.user,
+            title=title
+        )
+
+        serializer = ChatSerializer(chat)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+# ---------------------------
+# VER Y BORRAR CHAT
+# ---------------------------
+
+class ChatDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, chat_id):
+        chat = get_object_or_404(Chat, id=chat_id, user=request.user)
+        serializer = ChatSerializer(chat)
+        return Response(serializer.data)
+
+    def delete(self, request, chat_id):
+        chat = get_object_or_404(Chat, id=chat_id, user=request.user)
+        chat.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ---------------------------
+# ENVIAR MENSAJE + IA
+# ---------------------------
 
 class SendMessageView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, chat_id):
 
+        serializer = SendMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        content = serializer.validated_data["content"]
         user = request.user
-        content = request.data.get("content")
 
-        if not content:
-            return Response(
-                {"error": "Content is required"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # Obtener chat del usuario
         chat = get_object_or_404(Chat, id=chat_id, user=user)
 
-        # 🔒 Comprobar límite
+        # 🔒 Control de uso
         usage = user.usage
 
         if usage.messages_used >= usage.messages_limit:
@@ -35,14 +77,14 @@ class SendMessageView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # 1️⃣ Guardar mensaje del usuario
+        # Guardar mensaje usuario
         ChatMessage.objects.create(
             chat=chat,
             role=ChatMessage.ROLE_USER,
             content=content,
         )
 
-        # 2️⃣ Obtener historial completo
+        # Obtener historial
         messages = chat.messages.order_by("created_at")
 
         llm_messages = [
@@ -50,17 +92,17 @@ class SendMessageView(APIView):
             for msg in messages
         ]
 
-        # 3️⃣ Llamar al LLM
+        # Llamar al modelo
         llm_response = call_llm(llm_messages)
 
-        # 4️⃣ Guardar respuesta IA
+        # Guardar respuesta IA
         ChatMessage.objects.create(
             chat=chat,
             role=ChatMessage.ROLE_ASSISTANT,
             content=llm_response,
         )
 
-        # 5️⃣ Incrementar usage
+        # Actualizar usage
         usage.messages_used += 1
         usage.save()
 
