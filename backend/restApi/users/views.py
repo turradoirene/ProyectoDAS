@@ -8,7 +8,9 @@ from django.contrib.auth.models import User
 
 from drf_spectacular.utils import extend_schema
 from .serializers import RegisterSerializer
-
+from drf_spectacular.utils import extend_schema
+from .serializers import ProfileUpdateSerializer
+from .serializers import ChangePasswordSerializer
 
 class RegisterView(APIView):
     
@@ -30,43 +32,30 @@ class ProfileView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        user = request.user
+        u = request.user
+        return Response({"id": u.id, "username": u.username, "email": u.email})
 
-        return Response({
-            "id": user.id,
-            "username": user.username,
-            "email": user.email,
-        })
-
+    @extend_schema(request=ProfileUpdateSerializer, responses=ProfileUpdateSerializer)
     def put(self, request):
-        user = request.user
+        serializer = ProfileUpdateSerializer(
+            request.user, data=request.data, partial=True, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
-        user.username = request.data.get("username", user.username)
-        user.email = request.data.get("email", user.email)
-        user.save()
 
-        return Response({
-            "id": user.id,
-            "username": user.username,
-            "email": user.email,
-        })
 
 
 class ChangePasswordView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @extend_schema(request=ChangePasswordSerializer, responses=None)
     def put(self, request):
-        user = request.user
+        serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
 
-        new_password = request.data.get("password")
-
-        if not new_password:
-            return Response(
-                {"error": "Password required"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        user.set_password(new_password)
-        user.save()
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save()
 
         return Response({"message": "Password updated"})
