@@ -8,6 +8,8 @@ class ChatMessageSerializer(serializers.ModelSerializer):
         fields = ["id", "role", "content", "created_at"]
         read_only_fields = ["id", "created_at"]
 
+class CreateChatSerializer(serializers.Serializer):
+    title = serializers.CharField(required=False, allow_blank=True)
 
 class ChatSerializer(serializers.ModelSerializer):
     messages = ChatMessageSerializer(many=True, read_only=True)

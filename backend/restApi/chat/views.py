@@ -8,10 +8,15 @@ from .serializers import ChatSerializer, SendMessageSerializer
 from usage.models import Usage
 from ai.llm_service import call_llm
 
+from drf_spectacular.utils import extend_schema
+from .serializers import ChatSerializer, SendMessageSerializer, CreateChatSerializer
+
+
 
 # ---------------------------
 # LISTAR Y CREAR CHATS
 # ---------------------------
+
 
 class ChatListCreateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -21,18 +26,22 @@ class ChatListCreateView(APIView):
         serializer = ChatSerializer(chats, many=True)
         return Response(serializer.data)
 
+    @extend_schema(
+        request=CreateChatSerializer,
+        responses=ChatSerializer,
+    )
     def post(self, request):
-        title = request.data.get("title", "")
+
+        serializer = CreateChatSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
         chat = Chat.objects.create(
             user=request.user,
-            title=title
+            title=serializer.validated_data.get("title", "")
         )
 
-        serializer = ChatSerializer(chat)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-
-
+        response_serializer = ChatSerializer(chat)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 # ---------------------------
 # VER Y BORRAR CHAT
 # ---------------------------
