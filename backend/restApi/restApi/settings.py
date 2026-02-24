@@ -52,7 +52,7 @@ INSTALLED_APPS = [
     "healthcheck",
     "users",
     "chat",
-    "usage",
+    "usage.apps.UsageConfig",
 ]
 
 MIDDLEWARE = [

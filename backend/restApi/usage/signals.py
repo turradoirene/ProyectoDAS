@@ -8,13 +8,7 @@ from .models import Usage
 
 User = get_user_model()
 
-
 @receiver(post_save, sender=User)
-def create_user_usage(sender, instance, created, **kwargs):
+def create_usage_for_user(sender, instance, created, **kwargs):
     if created:
-        Usage.objects.create(
-            user=instance,
-            messages_used=0,
-            messages_limit=100,
-            reset_date=timezone.now().date() + timedelta(days=30)
-        )
+        Usage.objects.get_or_create(user=instance)
