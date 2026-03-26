@@ -7,25 +7,39 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="container">
-    <h1>Registro</h1>
+  <div class="page-wrapper">
+    <header class="site-header">
+      <h1>Mi aplicación</h1>
+    </header>
 
-    <form id="registerForm">
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" required>
+    <main class="site-content">
+      <div class="container">
+        <h2>Registro</h2>
 
-      <label for="password">Contraseña</label>
-      <input type="password" id="password" name="password" required>
+        <form id="registerForm">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
 
-      <label for="confirmPassword">Confirmación de contraseña</label>
-      <input type="password" id="confirmPassword" name="confirmPassword" required>
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" name="password" required>
 
-      <button type="submit">Registrarse</button>
-    </form>
+          <label for="confirmPassword">Confirmación de contraseña</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" required>
 
-    <p><a href="login.html">¿Ya tienes cuenta? Inicia sesión</a></p>
+          <button type="submit">Registrarse</button>
+        </form>
+
+        <p id="registerMessage" class="message"></p>
+
+        <p><a href="login.html">¿Ya tienes cuenta? Inicia sesión</a></p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Práctica 2 - HTML, CSS y JS</p>
+    </footer>
   </div>
 
-  <script src="script.js"></script>
+  <script src="register.js"></script>
 </body>
 </html>
