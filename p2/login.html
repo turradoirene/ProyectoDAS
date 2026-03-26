@@ -7,22 +7,36 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="container">
-    <h1>Iniciar sesión</h1>
+  <div class="page-wrapper">
+    <header class="site-header">
+      <h1>Mi aplicación</h1>
+    </header>
 
-    <form id="loginForm">
-      <label for="loginEmail">Email</label>
-      <input type="email" id="loginEmail" name="loginEmail" required>
+    <main class="site-content">
+      <div class="container">
+        <h2>Iniciar sesión</h2>
 
-      <label for="loginPassword">Contraseña</label>
-      <input type="password" id="loginPassword" name="loginPassword" required>
+        <form id="loginForm">
+          <label for="loginUsername">Usuario</label>
+          <input type="text" id="loginUsername" name="loginUsername" required>
 
-      <button type="submit">Entrar</button>
-    </form>
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" name="loginPassword" required>
 
-    <p><a href="register.html">Crear una cuenta</a></p>
+          <button type="submit">Entrar</button>
+        </form>
+
+        <p id="loginMessage" class="message"></p>
+
+        <p><a href="register.html">Crear una cuenta</a></p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Práctica 2 - HTML, CSS y JS</p>
+    </footer>
   </div>
 
-  <script src="script.js"></script>
+  <script src="login.js"></script>
 </body>
 </html>
