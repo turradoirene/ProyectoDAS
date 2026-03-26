@@ -19,11 +19,17 @@ if (registerForm) {
   registerForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
+    const username = document.getElementById("username").value.trim();
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
 
     showMessage("registerMessage", "", "");
+
+    if (username === "") {
+      showMessage("registerMessage", "El nombre de usuario es obligatorio.", "error");
+      return;
+    }
 
     if (!isValidEmail(email)) {
       showMessage("registerMessage", "El email no es válido.", "error");
@@ -36,25 +42,37 @@ if (registerForm) {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/users/register`, {
+      const response = await fetch(`${API_BASE_URL}/api/users/register/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
+          username: username,
           email: email,
-          password: password
+          password: password,
+          password2: confirmPassword
         })
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        showMessage(
-          "registerMessage",
-          data.message || "Error al registrar el usuario.",
-          "error"
-        );
+        let errorMessage = "Error al registrar el usuario.";
+
+        if (data.username) {
+          errorMessage = `Usuario: ${data.username.join(", ")}`;
+        } else if (data.email) {
+          errorMessage = `Email: ${data.email.join(", ")}`;
+        } else if (data.password) {
+          errorMessage = `Contraseña: ${data.password.join(", ")}`;
+        } else if (data.password2) {
+          errorMessage = `Confirmación: ${data.password2.join(", ")}`;
+        } else if (data.detail) {
+          errorMessage = data.detail;
+        }
+
+        showMessage("registerMessage", errorMessage, "error");
         return;
       }
 
@@ -65,7 +83,7 @@ if (registerForm) {
       }, 1500);
 
     } catch (error) {
-      showMessage("registerMessage", "No se pudo conectar con el servidor.", "error");
+      showMessage("registerMessage", "Error al realizar el registro.", "error");
       console.error("Error en registro:", error);
     }
   });

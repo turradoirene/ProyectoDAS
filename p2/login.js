@@ -8,35 +8,30 @@ function showMessage(elementId, text, type) {
   messageElement.className = `message ${type}`;
 }
 
-function isValidEmail(email) {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
-
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
   loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const email = document.getElementById("loginEmail").value.trim();
+    const username = document.getElementById("loginUsername").value.trim();
     const password = document.getElementById("loginPassword").value;
 
     showMessage("loginMessage", "", "");
 
-    if (!isValidEmail(email)) {
-      showMessage("loginMessage", "El email no es válido.", "error");
+    if (username === "") {
+      showMessage("loginMessage", "El nombre de usuario es obligatorio.", "error");
       return;
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          email: email,
+          username: username,
           password: password
         })
       });
@@ -46,22 +41,26 @@ if (loginForm) {
       if (!response.ok) {
         showMessage(
           "loginMessage",
-          data.message || "Credenciales incorrectas.",
+          data.detail || "Credenciales incorrectas.",
           "error"
         );
         return;
       }
 
-      if (data.token) {
-        localStorage.setItem("token", data.token);
+      if (data.access) {
+        localStorage.setItem("access", data.access);
+      }
+
+      if (data.refresh) {
+        localStorage.setItem("refresh", data.refresh);
       }
 
       showMessage("loginMessage", "Login correcto.", "success");
 
-      // window.location.href = "chats.html";
+      // window.location.href = "index.html";
 
     } catch (error) {
-      showMessage("loginMessage", "No se pudo conectar con el servidor.", "error");
+      showMessage("loginMessage", "Error al realizar el login.", "error");
       console.error("Error en login:", error);
     }
   });
