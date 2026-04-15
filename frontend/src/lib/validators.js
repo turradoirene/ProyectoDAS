@@ -1,0 +1,47 @@
+export function validateEmail(email) {
+  const value = email.trim();
+
+  if (!value) {
+    return "El email es obligatorio.";
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailRegex.test(value)) {
+    return "Introduce un email válido.";
+  }
+
+  return "";
+}
+
+export function validatePassword(password) {
+  if (!password) {
+    return "La contraseña es obligatoria.";
+  }
+
+  if (password.length < 8) {
+    return "La contraseña debe tener al menos 8 caracteres.";
+  }
+
+  if (!/[A-Z]/.test(password)) {
+    return "La contraseña debe incluir al menos una mayúscula.";
+  }
+
+  if (!/[a-z]/.test(password)) {
+    return "La contraseña debe incluir al menos una minúscula.";
+  }
+
+  return "";
+}
+
+export function validateConfirmPassword(password, confirmPassword) {
+  if (!confirmPassword) {
+    return "Debes confirmar la contraseña.";
+  }
+
+  if (password !== confirmPassword) {
+    return "Las contraseñas no coinciden.";
+  }
+
+  return "";
+}
