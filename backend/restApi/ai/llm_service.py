@@ -1,8 +1,10 @@
-import ollama
-from typing import List, Dict
+import os
+from typing import Dict, List
 
-OLLAMA_HOST = "http://localhost:11434"
-MODEL = "llama3.2:3b"  # modelo configurado desde Ollama Web UI
+import ollama
+
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
 # Ejemplo de la variable mensajes:
 # msgs: List[Dict[str, str]] = [

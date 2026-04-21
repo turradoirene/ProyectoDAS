@@ -3,7 +3,9 @@ import { getAccessToken, getRefreshToken, setAuthTokens } from "@/lib/storage";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 function buildUrl(path) {
-  return `${API_BASE_URL}${path}`;
+  const normalizedBaseUrl = API_BASE_URL.replace(/\/+$/, "");
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${normalizedBaseUrl}${normalizedPath}`;
 }
 
 async function parseJsonSafely(response) {
@@ -77,6 +79,10 @@ async function refreshAccessToken() {
 export async function apiRequest(path, options = {}) {
   const { headers, retryOnUnauthorized = true, ...restOptions } = options;
   const token = getAccessToken();
+
+  if (!token) {
+    throw new Error("No se ha encontrado una sesión activa. Inicia sesión de nuevo.");
+  }
 
   const requestHeaders = new Headers(headers || {});
   if (!requestHeaders.has("Content-Type") && restOptions.body) {

@@ -35,51 +35,12 @@ export default function ChatPage() {
     chatsRef.current = chats;
   }, [chats]);
 
-  useEffect(() => {
-    loadChats();
-  }, []);
-
   const setError = (key, message) => {
     setErrors((current) => ({ ...current, [key]: message }));
   };
 
   const clearError = (key) => {
     setErrors((current) => ({ ...current, [key]: "" }));
-  };
-
-  const loadChats = async (preferredChatId = null) => {
-    setLoadingChats(true);
-    clearError("chats");
-
-    try {
-      const chatList = await getChats();
-      setChats(chatList);
-
-      const nextSelectedChatId =
-        preferredChatId ??
-        (chatList.some((chat) => chat.id === selectedChatIdRef.current)
-          ? selectedChatIdRef.current
-          : chatList[0]?.id ??
-            null);
-
-      selectedChatIdRef.current = nextSelectedChatId;
-      setSelectedChatId(nextSelectedChatId);
-
-      if (nextSelectedChatId) {
-        await loadChatDetail(nextSelectedChatId);
-      } else {
-        setMessages([]);
-        clearError("messages");
-      }
-    } catch (error) {
-      setError("chats", error.message || "No se pudieron cargar tus chats.");
-      setChats([]);
-      selectedChatIdRef.current = null;
-      setSelectedChatId(null);
-      setMessages([]);
-    } finally {
-      setLoadingChats(false);
-    }
   };
 
   const loadChatDetail = async (chatId) => {
@@ -122,6 +83,87 @@ export default function ChatPage() {
     setSelectedChatId(chatId);
     await loadChatDetail(chatId);
   };
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadInitialChats = async () => {
+      setLoadingChats(true);
+      clearError("chats");
+
+      try {
+        const chatList = await getChats();
+
+        if (cancelled) {
+          return;
+        }
+
+        setChats(chatList);
+
+        const nextSelectedChatId =
+          chatList.some((chat) => chat.id === selectedChatIdRef.current)
+            ? selectedChatIdRef.current
+            : chatList[0]?.id ??
+              null;
+
+        selectedChatIdRef.current = nextSelectedChatId;
+        setSelectedChatId(nextSelectedChatId);
+
+        if (!nextSelectedChatId) {
+          setMessages([]);
+          clearError("messages");
+          return;
+        }
+
+        setLoadingMessages(true);
+        clearError("messages");
+
+        try {
+          const chat = await getChatDetail(nextSelectedChatId);
+
+          if (cancelled || selectedChatIdRef.current !== nextSelectedChatId) {
+            return;
+          }
+
+          setMessages(chat.messages ?? []);
+          setChats((currentChats) =>
+            currentChats.map((currentChat) =>
+              currentChat.id === chat.id ? { ...currentChat, ...chat } : currentChat,
+            ),
+          );
+        } catch (error) {
+          if (!cancelled && selectedChatIdRef.current === nextSelectedChatId) {
+            setMessages([]);
+            setError("messages", error.message || "No se pudo cargar este chat.");
+          }
+        } finally {
+          if (!cancelled && selectedChatIdRef.current === nextSelectedChatId) {
+            setLoadingMessages(false);
+          }
+        }
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+
+        setError("chats", error.message || "No se pudieron cargar tus chats.");
+        setChats([]);
+        selectedChatIdRef.current = null;
+        setSelectedChatId(null);
+        setMessages([]);
+      } finally {
+        if (!cancelled) {
+          setLoadingChats(false);
+        }
+      }
+    };
+
+    void loadInitialChats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleCreateChat = async () => {
     setCreatingChat(true);
