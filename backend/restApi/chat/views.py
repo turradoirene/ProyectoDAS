@@ -5,7 +5,6 @@ from django.shortcuts import get_object_or_404
 
 from .models import Chat, ChatMessage
 from .serializers import ChatSerializer, SendMessageSerializer
-from usage.models import Usage
 from ai.llm_service import call_llm
 
 from drf_spectacular.utils import extend_schema
@@ -92,6 +91,10 @@ class SendMessageView(APIView):
             content=content,
         )
 
+        if not chat.title:
+            chat.title = content[:60].strip()
+            chat.save(update_fields=["title"])
+
         messages = chat.messages.order_by("created_at")
 
         llm_messages = [
@@ -99,7 +102,13 @@ class SendMessageView(APIView):
             for msg in messages
         ]
 
-        llm_response = call_llm(llm_messages)
+        try:
+            llm_response = call_llm(llm_messages)
+        except Exception:
+            return Response(
+                {"error": "Unable to get a response from the model"},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
 
         ChatMessage.objects.create(
             chat=chat,
