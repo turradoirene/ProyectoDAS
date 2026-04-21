@@ -221,8 +221,8 @@ export default function ProfilePage() {
           <span className={styles.eyebrow}>Configuración</span>
           <h1 className={styles.title}>Gestiona tu cuenta</h1>
           <p className={styles.description}>
-            Desde aquí puedes revisar tu usuario, cambiar tus datos y controlar el
-            uso disponible del sistema.
+            Desde aquí puedes revisar tu usuario, cambiar tus datos y controlar el uso
+            disponible del sistema.
           </p>
         </div>
 

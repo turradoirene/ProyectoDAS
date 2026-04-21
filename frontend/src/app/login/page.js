@@ -4,10 +4,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import AuthForm from "../../components/AuthForm";
-import { validateUsername } from "../../lib/validators";
 import { isAuthenticated } from "../../lib/storage";
-import { loginUser } from "../../services/auth";
+import { validateUsername } from "../../lib/validators";
 import { getErrorMessage, getFieldErrors } from "../../services/api";
+import { loginUser } from "../../services/auth";
 import styles from "./login.module.css";
 
 const INITIAL_VALUES = {
@@ -24,10 +24,7 @@ export default function LoginPage() {
   const [messageType, setMessageType] = useState("error");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const registered = useMemo(
-    () => searchParams.get("registered") === "1",
-    [searchParams],
-  );
+  const registered = useMemo(() => searchParams.get("registered") === "1", [searchParams]);
 
   useEffect(() => {
     if (isAuthenticated()) {

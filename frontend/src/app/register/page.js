@@ -4,15 +4,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import AuthForm from "../../components/AuthForm";
+import { isAuthenticated } from "../../lib/storage";
 import {
   validateConfirmPassword,
   validateEmail,
   validatePassword,
   validateUsername,
 } from "../../lib/validators";
-import { isAuthenticated } from "../../lib/storage";
-import { registerUser } from "../../services/auth";
 import { getErrorMessage, getFieldErrors } from "../../services/api";
+import { registerUser } from "../../services/auth";
 import styles from "./register.module.css";
 
 const INITIAL_VALUES = {
