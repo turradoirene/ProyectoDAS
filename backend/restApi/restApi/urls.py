@@ -31,5 +31,6 @@ urlpatterns = [
     path("api/auth/login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("api/chats/", include("chat.urls")),
-     path("api/users/", include("users.urls")),
+    path("api/users/", include("users.urls")),
+    path("api/usage/", include("usage.urls")),
 ]

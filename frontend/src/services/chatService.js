@@ -1,4 +1,4 @@
-import { apiRequest } from "@/services/auth";
+import { apiRequest } from "@/services/api";
 
 function normalizeChat(chat) {
   return {
@@ -29,19 +29,20 @@ function buildSyntheticMessages(chatId, content, response) {
 }
 
 export async function getChats() {
-  const payload = await apiRequest("/api/chats/");
+  const payload = await apiRequest("/api/chats/", { auth: true });
   return Array.isArray(payload) ? payload.map(normalizeChat) : [];
 }
 
 export async function getChatDetail(chatId) {
-  const payload = await apiRequest(`/api/chats/${chatId}/`);
+  const payload = await apiRequest(`/api/chats/${chatId}/`, { auth: true });
   return normalizeChat(payload);
 }
 
 export async function createChat(title = "") {
   const payload = await apiRequest("/api/chats/", {
     method: "POST",
-    body: JSON.stringify({ title }),
+    body: { title },
+    auth: true,
   });
 
   return normalizeChat(payload);
@@ -50,15 +51,20 @@ export async function createChat(title = "") {
 export async function deleteChat(chatId) {
   await apiRequest(`/api/chats/${chatId}/`, {
     method: "DELETE",
+    auth: true,
   });
 }
 
 export async function sendMessage(chatId, content) {
   const payload = await apiRequest(`/api/chats/${chatId}/messages/`, {
     method: "POST",
-    body: JSON.stringify({ content }),
+    body: { content },
+    auth: true,
   });
 
   const syntheticMessages = buildSyntheticMessages(chatId, content, payload?.response || "");
-  return syntheticMessages;
+  return {
+    ...syntheticMessages,
+    response: payload?.response || "",
+  };
 }

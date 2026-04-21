@@ -1,65 +1,75 @@
-const TOKEN_KEY = "authToken";
-const ACCESS_TOKEN_KEYS = ["access", "accessToken", "token", TOKEN_KEY];
-const REFRESH_TOKEN_KEYS = ["refresh", "refreshToken"];
+const ACCESS_TOKEN_KEY = "accessToken";
+const REFRESH_TOKEN_KEY = "refreshToken";
+const AUTH_CHANGE_EVENT = "das-auth-change";
 
-function canUseStorage() {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+function emitAuthChange() {
+  if (typeof window === "undefined") return;
+
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 }
 
-function readFirstAvailableKey(keys) {
-  if (!canUseStorage()) {
-    return null;
-  }
-
-  for (const key of keys) {
-    const value = window.localStorage.getItem(key);
-    if (value) {
-      return value;
-    }
-  }
-
-  return null;
-}
-
-export function saveToken(token) {
-  if (!canUseStorage() || !token) {
-    return;
-  }
-
-  window.localStorage.setItem(TOKEN_KEY, token);
-}
-
-export function getToken() {
-  return readFirstAvailableKey([TOKEN_KEY, "token", "access", "accessToken"]);
-}
-
-export function removeToken() {
-  if (!canUseStorage()) {
-    return;
-  }
-
-  window.localStorage.removeItem(TOKEN_KEY);
-}
-
-export function getAccessToken() {
-  return readFirstAvailableKey(ACCESS_TOKEN_KEYS);
-}
-
-export function getRefreshToken() {
-  return readFirstAvailableKey(REFRESH_TOKEN_KEYS);
-}
-
-export function setAuthTokens({ access, refresh }) {
-  if (!canUseStorage()) {
-    return;
-  }
+export function saveSession({ access, refresh }) {
+  if (typeof window === "undefined") return;
 
   if (access) {
-    window.localStorage.setItem("access", access);
-    window.localStorage.setItem(TOKEN_KEY, access);
+    localStorage.setItem(ACCESS_TOKEN_KEY, access);
   }
 
   if (refresh) {
-    window.localStorage.setItem("refresh", refresh);
+    localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
   }
+
+  emitAuthChange();
+}
+
+export function getAccessToken() {
+  if (typeof window === "undefined") return null;
+
+  return localStorage.getItem(ACCESS_TOKEN_KEY);
+}
+
+export function getRefreshToken() {
+  if (typeof window === "undefined") return null;
+
+  return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+export function clearSession() {
+  if (typeof window === "undefined") return;
+
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  emitAuthChange();
+}
+
+export function isAuthenticated() {
+  return Boolean(getAccessToken());
+}
+
+export function onAuthChange(callback) {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const handler = () => callback();
+
+  window.addEventListener(AUTH_CHANGE_EVENT, handler);
+  window.addEventListener("storage", handler);
+
+  return () => {
+    window.removeEventListener(AUTH_CHANGE_EVENT, handler);
+    window.removeEventListener("storage", handler);
+  };
+}
+
+export function saveToken(token) {
+  saveSession({ access: token });
+}
+
+export function getToken() {
+  return getAccessToken();
+}
+
+export function removeToken() {
+  clearSession();
 }

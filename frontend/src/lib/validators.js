@@ -1,3 +1,13 @@
+export function validateUsername(username) {
+  const value = username.trim();
+
+  if (!value) {
+    return "El nombre de usuario es obligatorio.";
+  }
+
+  return "";
+}
+
 export function validateEmail(email) {
   const value = email.trim();
 

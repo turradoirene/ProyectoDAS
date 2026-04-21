@@ -1,0 +1,126 @@
+"use client";
+
+import Link from "next/link";
+
+import styles from "./AuthForm.module.css";
+
+export default function AuthForm({
+  mode,
+  values,
+  errors,
+  message,
+  messageType = "error",
+  loading,
+  onChange,
+  onSubmit,
+}) {
+  const isRegister = mode === "register";
+
+  return (
+    <section className={styles.wrapper}>
+      <div className={styles.card}>
+        <span className={styles.eyebrow}>{isRegister ? "Nueva cuenta" : "Acceso"}</span>
+        <h2 className={styles.title}>
+          {isRegister ? "Crea tu cuenta" : "Inicia sesión en la plataforma"}
+        </h2>
+        <p className={styles.description}>
+          {isRegister
+            ? "Transformamos la P2 a React y conectamos el formulario con la API real."
+            : "Accede con tu usuario y contraseña para continuar con tu práctica."}
+        </p>
+
+        <form className={styles.form} onSubmit={onSubmit} noValidate>
+          <label className={styles.field}>
+            <span>Usuario</span>
+            <input
+              autoComplete="username"
+              className={errors.username ? styles.inputError : styles.input}
+              name="username"
+              type="text"
+              value={values.username}
+              onChange={onChange}
+            />
+            {errors.username ? <small className={styles.error}>{errors.username}</small> : null}
+          </label>
+
+          {isRegister ? (
+            <label className={styles.field}>
+              <span>Email</span>
+              <input
+                autoComplete="email"
+                className={errors.email ? styles.inputError : styles.input}
+                name="email"
+                type="email"
+                value={values.email}
+                onChange={onChange}
+              />
+              {errors.email ? <small className={styles.error}>{errors.email}</small> : null}
+            </label>
+          ) : null}
+
+          <label className={styles.field}>
+            <span>Contraseña</span>
+            <input
+              autoComplete={isRegister ? "new-password" : "current-password"}
+              className={errors.password ? styles.inputError : styles.input}
+              name="password"
+              type="password"
+              value={values.password}
+              onChange={onChange}
+            />
+            {errors.password ? <small className={styles.error}>{errors.password}</small> : null}
+          </label>
+
+          {isRegister ? (
+            <label className={styles.field}>
+              <span>Confirmación de contraseña</span>
+              <input
+                autoComplete="new-password"
+                className={errors.confirmPassword ? styles.inputError : styles.input}
+                name="confirmPassword"
+                type="password"
+                value={values.confirmPassword}
+                onChange={onChange}
+              />
+              {errors.confirmPassword ? (
+                <small className={styles.error}>{errors.confirmPassword}</small>
+              ) : null}
+            </label>
+          ) : null}
+
+          {message ? (
+            <p className={messageType === "success" ? styles.success : styles.errorBanner}>
+              {message}
+            </p>
+          ) : null}
+
+          <button className={styles.submitButton} type="submit" disabled={loading}>
+            {loading
+              ? isRegister
+                ? "Creando cuenta..."
+                : "Entrando..."
+              : isRegister
+                ? "Registrarse"
+                : "Entrar"}
+          </button>
+        </form>
+
+        <p className={styles.footerText}>
+          {isRegister ? "¿Ya tienes cuenta?" : "¿Todavía no tienes cuenta?"}{" "}
+          <Link href={isRegister ? "/login" : "/register"} className={styles.footerLink}>
+            {isRegister ? "Inicia sesión" : "Crear una cuenta"}
+          </Link>
+        </p>
+      </div>
+
+      <aside className={styles.sidePanel}>
+        <h3 className={styles.panelTitle}>Qué cubre esta parte</h3>
+        <ul className={styles.panelList}>
+          <li>Validaciones heredadas de la práctica 2.</li>
+          <li>Conexión con los endpoints reales de autenticación.</li>
+          <li>Persistencia de sesión con tokens en localStorage.</li>
+        </ul>
+      </aside>
+    </section>
+  );
+}

@@ -1,9 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import ChatWindow from "@/components/chat/ChatWindow";
-import { createChat, deleteChat, getChatDetail, getChats, sendMessage } from "@/services/chatService";
+import { clearSession, isAuthenticated } from "@/lib/storage";
+import {
+  createChat,
+  deleteChat,
+  getChatDetail,
+  getChats,
+  sendMessage,
+} from "@/services/chatService";
 import styles from "./chat.module.css";
 
 const INITIAL_ERROR_STATE = {
@@ -15,6 +24,7 @@ const INITIAL_ERROR_STATE = {
 };
 
 export default function ChatPage() {
+  const router = useRouter();
   const [chats, setChats] = useState([]);
   const [selectedChatId, setSelectedChatId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -65,6 +75,12 @@ export default function ChatPage() {
         return;
       }
 
+      if (error?.status === 401) {
+        clearSession();
+        router.replace("/login");
+        return;
+      }
+
       setMessages([]);
       setError("messages", error.message || "No se pudo cargar este chat.");
     } finally {
@@ -85,6 +101,11 @@ export default function ChatPage() {
   };
 
   useEffect(() => {
+    if (!isAuthenticated()) {
+      router.replace("/login");
+      return;
+    }
+
     let cancelled = false;
 
     const loadInitialChats = async () => {
@@ -100,11 +121,11 @@ export default function ChatPage() {
 
         setChats(chatList);
 
-        const nextSelectedChatId =
-          chatList.some((chat) => chat.id === selectedChatIdRef.current)
-            ? selectedChatIdRef.current
-            : chatList[0]?.id ??
-              null;
+        const nextSelectedChatId = chatList.some(
+          (chat) => chat.id === selectedChatIdRef.current,
+        )
+          ? selectedChatIdRef.current
+          : (chatList[0]?.id ?? null);
 
         selectedChatIdRef.current = nextSelectedChatId;
         setSelectedChatId(nextSelectedChatId);
@@ -132,6 +153,12 @@ export default function ChatPage() {
             ),
           );
         } catch (error) {
+          if (!cancelled && error?.status === 401) {
+            clearSession();
+            router.replace("/login");
+            return;
+          }
+
           if (!cancelled && selectedChatIdRef.current === nextSelectedChatId) {
             setMessages([]);
             setError("messages", error.message || "No se pudo cargar este chat.");
@@ -143,6 +170,12 @@ export default function ChatPage() {
         }
       } catch (error) {
         if (cancelled) {
+          return;
+        }
+
+        if (error?.status === 401) {
+          clearSession();
+          router.replace("/login");
           return;
         }
 
@@ -163,7 +196,7 @@ export default function ChatPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [router]);
 
   const handleCreateChat = async () => {
     setCreatingChat(true);
@@ -177,6 +210,12 @@ export default function ChatPage() {
       setMessages([]);
       clearError("messages");
     } catch (error) {
+      if (error?.status === 401) {
+        clearSession();
+        router.replace("/login");
+        return;
+      }
+
       setError("create", error.message || "No se pudo crear un chat nuevo.");
     } finally {
       setCreatingChat(false);
@@ -206,6 +245,12 @@ export default function ChatPage() {
         }
       }
     } catch (error) {
+      if (error?.status === 401) {
+        clearSession();
+        router.replace("/login");
+        return;
+      }
+
       setError("delete", error.message || "No se pudo borrar el chat.");
     } finally {
       setDeletingChatId(null);
@@ -238,8 +283,12 @@ export default function ChatPage() {
 
       if (selectedChatIdRef.current === activeChatId) {
         setMessages((currentMessages) => {
-          const withoutOptimistic = currentMessages.filter((message) => message.id !== tempId);
-          return [...withoutOptimistic, result.userMessage, result.assistantMessage].filter(Boolean);
+          const withoutOptimistic = currentMessages.filter(
+            (message) => message.id !== tempId,
+          );
+          return [...withoutOptimistic, result.userMessage, result.assistantMessage].filter(
+            Boolean,
+          );
         });
       }
 
@@ -249,16 +298,28 @@ export default function ChatPage() {
             ? {
                 ...chat,
                 title: chat.title || trimmedContent.slice(0, 48),
-                messages: [...(chat.messages ?? []), result.userMessage, result.assistantMessage].filter(Boolean),
+                messages: [...(chat.messages ?? []), result.userMessage, result.assistantMessage]
+                  .filter(Boolean),
               }
             : chat,
         ),
       );
+
+      return true;
     } catch (error) {
+      if (error?.status === 401) {
+        clearSession();
+        router.replace("/login");
+        return false;
+      }
+
       if (selectedChatIdRef.current === activeChatId) {
-        setMessages((currentMessages) => currentMessages.filter((message) => message.id !== tempId));
+        setMessages((currentMessages) =>
+          currentMessages.filter((message) => message.id !== tempId),
+        );
       }
       setError("send", error.message || "No se pudo enviar el mensaje.");
+      return false;
     } finally {
       setSendingMessage(false);
     }

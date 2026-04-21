@@ -14,8 +14,11 @@ export default function MessageInput({ disabled, loading, onSend }) {
       return;
     }
 
-    setValue("");
-    await onSend(trimmedValue);
+    const sent = await onSend(trimmedValue);
+
+    if (sent) {
+      setValue("");
+    }
   };
 
   const isSubmitDisabled = disabled || loading || value.trim().length === 0;
