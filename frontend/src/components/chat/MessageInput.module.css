@@ -1,0 +1,81 @@
+.form {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 10px;
+  padding: 16px 28px 24px;
+  border-top: 1px solid rgba(76, 55, 26, 0.08);
+  background: rgba(252, 247, 240, 0.96);
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #68491d;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.textarea {
+  min-height: 56px;
+  max-height: 180px;
+  resize: vertical;
+  border: 1px solid rgba(112, 80, 37, 0.16);
+  border-radius: 20px;
+  padding: 16px 18px;
+  background: #ffffff;
+  color: #2f220f;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.textarea:focus {
+  border-color: rgba(112, 80, 37, 0.42);
+  box-shadow: 0 0 0 4px rgba(206, 165, 103, 0.12);
+}
+
+.textarea:disabled {
+  background: #f1ece4;
+  cursor: not-allowed;
+}
+
+.submitButton {
+  border: none;
+  border-radius: 999px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #7d5622 0%, #aa7532 100%);
+  color: #fff9ef;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(125, 86, 34, 0.18);
+}
+
+.submitButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .form {
+    padding: 14px 16px 18px;
+  }
+
+  .controls {
+    grid-template-columns: 1fr;
+  }
+}
