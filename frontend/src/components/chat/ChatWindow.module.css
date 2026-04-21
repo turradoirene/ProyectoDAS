@@ -1,0 +1,65 @@
+.window {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 254, 251, 0.92) 0%, rgba(252, 247, 240, 0.98) 100%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 28px 18px;
+  border-bottom: 1px solid rgba(76, 55, 26, 0.08);
+}
+
+.eyebrow {
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9d7440;
+}
+
+.title {
+  color: #34240c;
+  font-size: 1.75rem;
+}
+
+.statusBadge {
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(231, 193, 129, 0.22);
+  color: #845c22;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.body {
+  min-height: 0;
+  padding: 18px 28px;
+}
+
+.errorBox {
+  margin-bottom: 16px;
+  border: 1px solid rgba(196, 73, 73, 0.28);
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: #fff0f0;
+  color: #8d1f1f;
+}
+
+@media (max-width: 960px) {
+  .header {
+    padding: 20px 16px 14px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .body {
+    padding: 14px 16px;
+  }
+}
