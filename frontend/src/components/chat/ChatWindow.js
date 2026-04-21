@@ -1,0 +1,51 @@
+"use client";
+
+import MessageInput from "./MessageInput";
+import MessageList from "./MessageList";
+import styles from "./ChatWindow.module.css";
+
+export default function ChatWindow({
+  activeChat,
+  messages,
+  loadingMessages,
+  sendingMessage,
+  error,
+  hasChats,
+  onSendMessage,
+}) {
+  const title = activeChat?.title || "Nuevo chat";
+
+  return (
+    <section className={styles.window}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>Conversación</p>
+          <h2 className={styles.title}>{title}</h2>
+        </div>
+
+        {sendingMessage && <span className={styles.statusBadge}>Generando respuesta...</span>}
+      </header>
+
+      <div className={styles.body}>
+        {error && (
+          <div className={styles.errorBox} role="alert">
+            {error}
+          </div>
+        )}
+
+        <MessageList
+          messages={messages}
+          loading={loadingMessages}
+          hasChats={hasChats}
+          hasActiveChat={Boolean(activeChat)}
+        />
+      </div>
+
+      <MessageInput
+        disabled={!activeChat || loadingMessages || sendingMessage}
+        loading={sendingMessage}
+        onSend={onSendMessage}
+      />
+    </section>
+  );
+}
