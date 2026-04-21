@@ -1,0 +1,95 @@
+.page {
+  display: grid;
+  gap: 24px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 18px;
+}
+
+.usageCard,
+.hero,
+.page {
+  width: 100%;
+}
+
+.hero > :first-child,
+.usageCard {
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero > :first-child {
+  padding: 30px;
+}
+
+.eyebrow {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background-color: rgba(197, 93, 61, 0.12);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 14px 0 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--ink);
+}
+
+.description {
+  max-width: 38rem;
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.usageCard {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 28px;
+  background:
+    linear-gradient(180deg, rgba(197, 93, 61, 0.12), transparent 58%),
+    var(--surface);
+}
+
+.usageLabel {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.usageValue {
+  margin: 0;
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+.usageMeta {
+  margin: 0;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 920px) {
+  .hero,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
