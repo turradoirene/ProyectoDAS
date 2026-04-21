@@ -1,16 +1,16 @@
 import re
 
-from django.contrib.auth.models import User
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 from rest_framework import serializers
 
 
-EMAIL_REGEX = r"[^@]+@[^@]+\.(com|es|org|net)"
+EMAIL_REGEX = r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
 
 
 def validate_password_rules(password):
-    if len(password) <= 8:
-        raise serializers.ValidationError("Password must be longer than 8 characters.")
+    if len(password) < 8:
+        raise serializers.ValidationError("Password must be at least 8 characters long.")
 
     if not any(char.isupper() for char in password):
         raise serializers.ValidationError("Password must contain at least one uppercase letter.")

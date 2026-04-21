@@ -53,6 +53,7 @@ RUN npm ci --only=production && npm cache clean --force
 
 # Copiar archivos de configuración
 COPY --from=builder /app/next.config.mjs ./
+COPY --from=builder /app/public ./public
 
 # Copiar el build de Next.js
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next

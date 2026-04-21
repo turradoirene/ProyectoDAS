@@ -1,7 +1,8 @@
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status, permissions
 from django.shortcuts import get_object_or_404
+from django.db import transaction
+from rest_framework import permissions, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Chat, ChatMessage
 from .serializers import ChatSerializer, SendMessageSerializer
@@ -9,8 +10,6 @@ from ai.llm_service import call_llm
 
 from drf_spectacular.utils import extend_schema
 from .serializers import ChatSerializer, SendMessageSerializer, CreateChatSerializer
-
-
 
 # ---------------------------
 # LISTAR Y CREAR CHATS
@@ -36,11 +35,13 @@ class ChatListCreateView(APIView):
 
         chat = Chat.objects.create(
             user=request.user,
-            title=serializer.validated_data.get("title", "")
+            title=serializer.validated_data.get("title", ""),
         )
 
         response_serializer = ChatSerializer(chat)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
 # ---------------------------
 # VER Y BORRAR CHAT
 # ---------------------------
@@ -85,38 +86,38 @@ class SendMessageView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        ChatMessage.objects.create(
-            chat=chat,
-            role=ChatMessage.ROLE_USER,
-            content=content,
-        )
-
-        if not chat.title:
-            chat.title = content[:60].strip()
-            chat.save(update_fields=["title"])
-
-        messages = chat.messages.order_by("created_at")
-
-        llm_messages = [
-            {"role": msg.role, "content": msg.content}
-            for msg in messages
-        ]
-
         try:
-            llm_response = call_llm(llm_messages)
+            with transaction.atomic():
+                ChatMessage.objects.create(
+                    chat=chat,
+                    role=ChatMessage.ROLE_USER,
+                    content=content,
+                )
+
+                if not chat.title:
+                    chat.title = content[:60].strip()
+                    chat.save(update_fields=["title"])
+
+                messages = chat.messages.order_by("created_at")
+                llm_messages = [
+                    {"role": msg.role, "content": msg.content}
+                    for msg in messages
+                ]
+
+                llm_response = call_llm(llm_messages)
+
+                ChatMessage.objects.create(
+                    chat=chat,
+                    role=ChatMessage.ROLE_ASSISTANT,
+                    content=llm_response,
+                )
+
+                usage.messages_used += 1
+                usage.save(update_fields=["messages_used"])
         except Exception:
             return Response(
                 {"error": "Unable to get a response from the model"},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
-
-        ChatMessage.objects.create(
-            chat=chat,
-            role=ChatMessage.ROLE_ASSISTANT,
-            content=llm_response,
-        )
-
-        usage.messages_used += 1
-        usage.save()
 
         return Response({"response": llm_response})

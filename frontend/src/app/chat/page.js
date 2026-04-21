@@ -153,6 +153,12 @@ export default function ChatPage() {
             ),
           );
         } catch (error) {
+          if (!cancelled && error?.status === 401) {
+            clearSession();
+            router.replace("/login");
+            return;
+          }
+
           if (!cancelled && selectedChatIdRef.current === nextSelectedChatId) {
             setMessages([]);
             setError("messages", error.message || "No se pudo cargar este chat.");
@@ -298,11 +304,13 @@ export default function ChatPage() {
             : chat,
         ),
       );
+
+      return true;
     } catch (error) {
       if (error?.status === 401) {
         clearSession();
         router.replace("/login");
-        return;
+        return false;
       }
 
       if (selectedChatIdRef.current === activeChatId) {
@@ -311,6 +319,7 @@ export default function ChatPage() {
         );
       }
       setError("send", error.message || "No se pudo enviar el mensaje.");
+      return false;
     } finally {
       setSendingMessage(false);
     }

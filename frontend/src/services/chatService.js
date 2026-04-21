@@ -63,5 +63,8 @@ export async function sendMessage(chatId, content) {
   });
 
   const syntheticMessages = buildSyntheticMessages(chatId, content, payload?.response || "");
-  return syntheticMessages;
+  return {
+    ...syntheticMessages,
+    response: payload?.response || "",
+  };
 }
