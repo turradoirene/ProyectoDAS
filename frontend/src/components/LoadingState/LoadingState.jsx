@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./LoadingState.module.css";
+import styles from "./styles.module.css";
 
 export default function LoadingState({
   title = "Cargando datos",

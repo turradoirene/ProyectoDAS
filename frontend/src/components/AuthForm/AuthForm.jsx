@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import styles from "./AuthForm.module.css";
+import styles from "./styles.module.css";
 
 export default function AuthForm({
   mode,
@@ -20,14 +20,7 @@ export default function AuthForm({
     <section className={styles.wrapper}>
       <div className={styles.card}>
         <span className={styles.eyebrow}>{isRegister ? "Nueva cuenta" : "Acceso"}</span>
-        <h2 className={styles.title}>
-          {isRegister ? "Crea tu cuenta" : "Inicia sesión en la plataforma"}
-        </h2>
-        <p className={styles.description}>
-          {isRegister
-            ? "Transformamos la P2 a React y conectamos el formulario con la API real."
-            : "Accede con tu usuario y contraseña para continuar con tu práctica."}
-        </p>
+        <h2 className={styles.title}>{isRegister ? "Crear cuenta" : "Iniciar sesión"}</h2>
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           <label className={styles.field}>
@@ -114,12 +107,25 @@ export default function AuthForm({
       </div>
 
       <aside className={styles.sidePanel}>
-        <h3 className={styles.panelTitle}>Qué cubre esta parte</h3>
-        <ul className={styles.panelList}>
-          <li>Validaciones heredadas de la práctica 2.</li>
-          <li>Conexión con los endpoints reales de autenticación.</li>
-          <li>Persistencia de sesión con tokens en localStorage.</li>
-        </ul>
+        <span className={styles.panelEyebrow}>{isRegister ? "Registro" : "Acceso"}</span>
+        <h3 className={styles.panelTitle}>
+          {isRegister ? "Empieza a usar tu cuenta" : "Vuelve a tus conversaciones"}
+        </h3>
+        <p className={styles.panelDescription}>
+          {isRegister
+            ? "Crea tu cuenta para acceder al chat y gestionar tu perfil."
+            : "Inicia sesion para consultar tus chats y continuar donde lo dejaste."}
+        </p>
+        <div className={styles.panelHighlights}>
+          <div className={styles.highlightCard}>
+            <span className={styles.highlightLabel}>Perfil</span>
+            <strong className={styles.highlightValue}>Actualizable</strong>
+          </div>
+          <div className={styles.highlightCard}>
+            <span className={styles.highlightLabel}>Chats</span>
+            <strong className={styles.highlightValue}>Siempre accesibles</strong>
+          </div>
+        </div>
       </aside>
     </section>
   );

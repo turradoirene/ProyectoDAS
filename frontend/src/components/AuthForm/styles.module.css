@@ -17,6 +17,10 @@
 }
 
 .sidePanel {
+  display: grid;
+  align-content: space-between;
+  gap: 20px;
+  min-height: 100%;
   padding: 28px;
   background:
     linear-gradient(180deg, rgba(197, 93, 61, 0.08), transparent 60%),
@@ -144,16 +148,53 @@
 }
 
 .panelTitle {
-  margin: 0 0 16px;
+  margin: 0;
   color: var(--ink);
+  font-size: clamp(1.5rem, 3vw, 2rem);
 }
 
-.panelList {
+.panelEyebrow {
+  display: inline-block;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background-color: rgba(197, 93, 61, 0.12);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panelDescription {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.panelHighlights {
   display: grid;
   gap: 12px;
-  margin: 0;
-  padding-left: 18px;
+  margin-top: auto;
+}
+
+.highlightCard {
+  border: 1px solid rgba(197, 93, 61, 0.14);
+  border-radius: 20px;
+  padding: 16px 18px;
+  background-color: rgba(255, 255, 255, 0.68);
+}
+
+.highlightLabel {
+  display: block;
+  margin-bottom: 6px;
   color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.highlightValue {
+  color: var(--ink);
+  font-size: 1rem;
 }
 
 @media (max-width: 920px) {

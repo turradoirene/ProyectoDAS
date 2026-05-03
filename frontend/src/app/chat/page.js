@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import ChatSidebar from "@/components/chat/ChatSidebar";
-import ChatWindow from "@/components/chat/ChatWindow";
+import ChatSidebar from "@/components/ChatSidebar";
+import ChatWindow from "@/components/ChatWindow";
 import { clearSession, isAuthenticated } from "@/lib/storage";
 import {
   createChat,

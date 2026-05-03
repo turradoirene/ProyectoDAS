@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { logoutUser } from "../services/auth";
-import { isAuthenticated, onAuthChange } from "../lib/storage";
-import styles from "./Header.module.css";
+import { logoutUser } from "@/services/auth";
+import { isAuthenticated, onAuthChange } from "@/lib/storage";
+import styles from "./styles.module.css";
 
 function getLinkClass(currentPath, href, baseClass, activeClass) {
   return currentPath === href ? `${baseClass} ${activeClass}` : baseClass;
@@ -33,9 +33,8 @@ export default function Header() {
     <header className={styles.header}>
       <div className={styles.container}>
         <Link href="/" className={styles.brand}>
-          <span className={styles.kicker}>Práctica 3</span>
+          <span className={styles.kicker}>DAS</span>
           <h1 className={styles.title}>DAS Chat</h1>
-          <p className={styles.subtitle}>React, NextJS y consumo de servicios</p>
         </Link>
 
         <nav className={styles.nav} aria-label="Navegación principal">

@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./ErrorState.module.css";
+import styles from "./styles.module.css";
 
 export default function ErrorState({
   title = "Ha ocurrido un error",

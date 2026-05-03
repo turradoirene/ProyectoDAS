@@ -1,8 +1,8 @@
 "use client";
 
-import MessageInput from "./MessageInput";
-import MessageList from "./MessageList";
-import styles from "./ChatWindow.module.css";
+import MessageInput from "./partials/MessageInput";
+import MessageList from "./partials/MessageList";
+import styles from "./styles.module.css";
 
 export default function ChatWindow({
   activeChat,
