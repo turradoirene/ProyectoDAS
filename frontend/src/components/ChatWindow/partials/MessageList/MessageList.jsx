@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import MessageBubble from "./MessageBubble";
-import styles from "./MessageList.module.css";
+import MessageBubble from "../MessageBubble";
+import styles from "./styles.module.css";
 
 export default function MessageList({ messages, loading, hasChats, hasActiveChat }) {
   const endRef = useRef(null);
@@ -45,7 +45,10 @@ export default function MessageList({ messages, loading, hasChats, hasActiveChat
   return (
     <div className={styles.messages}>
       {messages.map((message) => (
-        <MessageBubble key={message.id ?? `${message.role}-${message.created_at}`} message={message} />
+        <MessageBubble
+          key={message.id ?? `${message.role}-${message.created_at}`}
+          message={message}
+        />
       ))}
       <div ref={endRef} />
     </div>

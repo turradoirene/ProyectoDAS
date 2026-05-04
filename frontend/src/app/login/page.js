@@ -1,13 +1,13 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 
-import AuthForm from "../../components/AuthForm";
-import { isAuthenticated } from "../../lib/storage";
-import { validateUsername } from "../../lib/validators";
-import { getErrorMessage, getFieldErrors } from "../../services/api";
-import { loginUser } from "../../services/auth";
+import AuthForm from "@/components/AuthForm";
+import { isAuthenticated } from "@/lib/storage";
+import { validateUsername } from "@/lib/validators";
+import { getErrorMessage, getFieldErrors } from "@/services/api";
+import { loginUser } from "@/services/auth";
 import styles from "./login.module.css";
 
 const INITIAL_VALUES = {
@@ -15,7 +15,7 @@ const INITIAL_VALUES = {
   password: "",
 };
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [values, setValues] = useState(INITIAL_VALUES);
@@ -100,5 +100,13 @@ export default function LoginPage() {
         onSubmit={handleSubmit}
       />
     </section>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<section className={styles.page} />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

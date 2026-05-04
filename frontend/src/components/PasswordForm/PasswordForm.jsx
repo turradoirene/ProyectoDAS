@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./PasswordForm.module.css";
+import styles from "./styles.module.css";
 
 export default function PasswordForm({
   values,

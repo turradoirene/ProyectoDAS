@@ -3,15 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import ErrorState from "../../components/ErrorState";
-import LoadingState from "../../components/LoadingState";
-import PasswordForm from "../../components/PasswordForm";
-import ProfileForm from "../../components/ProfileForm";
-import { clearSession, isAuthenticated } from "../../lib/storage";
-import { validateEmail, validatePassword, validateUsername } from "../../lib/validators";
-import { getErrorMessage, getFieldErrors } from "../../services/api";
-import { changePassword, getProfile, updateProfile } from "../../services/user";
-import { getUsage } from "../../services/usage";
+import ErrorState from "@/components/ErrorState";
+import LoadingState from "@/components/LoadingState";
+import PasswordForm from "@/components/PasswordForm";
+import ProfileForm from "@/components/ProfileForm";
+import { clearSession, isAuthenticated } from "@/lib/storage";
+import { validateEmail, validatePassword, validateUsername } from "@/lib/validators";
+import { getErrorMessage, getFieldErrors } from "@/services/api";
+import { changePassword, getProfile, updateProfile } from "@/services/user";
+import { getUsage } from "@/services/usage";
 import styles from "./profile.module.css";
 
 const INITIAL_PASSWORDS = {
@@ -220,10 +220,6 @@ export default function ProfilePage() {
         <div>
           <span className={styles.eyebrow}>Configuración</span>
           <h1 className={styles.title}>Gestiona tu cuenta</h1>
-          <p className={styles.description}>
-            Desde aquí puedes revisar tu usuario, cambiar tus datos y controlar el uso
-            disponible del sistema.
-          </p>
         </div>
 
         <div className={styles.usageCard}>

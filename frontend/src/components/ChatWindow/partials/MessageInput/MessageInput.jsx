@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./MessageInput.module.css";
+import styles from "./styles.module.css";
 
 export default function MessageInput({ disabled, loading, onSend }) {
   const [value, setValue] = useState("");

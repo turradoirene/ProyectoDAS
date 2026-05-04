@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./MessageBubble.module.css";
+import styles from "./styles.module.css";
 
 function formatTime(value) {
   if (!value) {

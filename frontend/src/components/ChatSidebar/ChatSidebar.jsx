@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./ChatSidebar.module.css";
+import styles from "./styles.module.css";
 
 function formatDate(value) {
   if (!value) {

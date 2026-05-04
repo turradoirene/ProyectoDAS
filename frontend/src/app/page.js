@@ -19,11 +19,10 @@ export default function Home() {
   return (
     <section className={styles.page}>
       <div className={styles.hero}>
-        <span className={styles.eyebrow}>Sistema DAS</span>
-        <h2 className={styles.title}>Frontend final de la práctica 3 con NextJS</h2>
+        <span className={styles.eyebrow}>DAS</span>
+        <h2 className={styles.title}>Bienvenidos a DAS Chat</h2>
         <p className={styles.description}>
-          Esta parte ya deja lista la autenticación, la persistencia de sesión y la
-          gestión del perfil de usuario conectadas con el backend.
+          Accede a tu cuenta para consultar tus chats y gestionar tu perfil.
         </p>
 
         <div className={styles.actions}>
@@ -51,26 +50,18 @@ export default function Home() {
 
       <div className={styles.grid}>
         <article className={styles.card}>
-          <h3 className={styles.cardTitle}>Autenticación real</h3>
-          <p className={styles.cardText}>
-            Login y registro migrados desde la P2, con validaciones y conexión a los
-            endpoints del backend.
-          </p>
+          <h3 className={styles.cardTitle}>Acceso</h3>
+          <p className={styles.cardText}>Inicia sesión o crea tu cuenta para continuar.</p>
         </article>
 
         <article className={styles.card}>
-          <h3 className={styles.cardTitle}>Sesión persistente</h3>
-          <p className={styles.cardText}>
-            Guardado de tokens, cierre de sesión y refresco automático del access token.
-          </p>
+          <h3 className={styles.cardTitle}>Chats</h3>
+          <p className={styles.cardText}>Consulta tus conversaciones y crea una nueva.</p>
         </article>
 
         <article className={styles.card}>
-          <h3 className={styles.cardTitle}>Configuración de usuario</h3>
-          <p className={styles.cardText}>
-            Consulta del perfil, cambio de nombre, cambio de contraseña y contador de
-            mensajes restantes.
-          </p>
+          <h3 className={styles.cardTitle}>Perfil</h3>
+          <p className={styles.cardText}>Actualiza tus datos y cambia tu contraseña.</p>
         </article>
       </div>
     </section>
