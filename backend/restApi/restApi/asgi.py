@@ -11,6 +11,7 @@ import os
 
 from django.core.asgi import get_asgi_application
 
+# Define la configuracion por defecto antes de exponer la aplicacion ASGI.
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'restApi.settings')
 
 application = get_asgi_application()

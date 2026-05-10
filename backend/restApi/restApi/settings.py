@@ -41,6 +41,7 @@ ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0").split(
 # Application definition
 
 INSTALLED_APPS = [
+    # Apps base de Django.
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -52,6 +53,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
+    # Apps propias del proyecto.
     "healthcheck",
     "users",
     "chat",
@@ -94,6 +96,7 @@ WSGI_APPLICATION = "restApi.wsgi.application"
 
 # Use PostgreSQL in production/Docker, SQLite for local development
 if os.getenv("USE_POSTGRES", "false").lower() == "true":
+    # En Docker o despliegue se usa PostgreSQL; en local se mantiene SQLite para simplificar.
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -149,6 +152,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 REST_FRAMEWORK = {
+    # Configuracion comun de DRF: paginacion, autenticacion JWT y generacion de esquema OpenAPI.
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 5,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -165,6 +169,7 @@ SPECTACULAR_SETTINGS = {
 }
 
 SIMPLE_JWT = {
+    # El access token vive poco y el refresh algo mas para equilibrar seguridad y comodidad.
     "ACCESS_TOKEN_LIFETIME": timedelta(days=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,

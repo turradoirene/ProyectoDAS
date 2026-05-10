@@ -27,6 +27,7 @@ class ChatAPITests(TestCase):
         self.client = APIClient()
 
     def register_and_login(self, username="testuser", email="test@example.com", password="PasswordA1"):
+        # Prepara un usuario autenticado para reutilizarlo en todos los escenarios del chat.
         r = self.client.post(
             self.REGISTER_URL,
             {"username": username, "email": email, "password": password, "password2": password},
@@ -68,12 +69,12 @@ class ChatAPITests(TestCase):
     def test_send_message_creates_two_messages_and_increments_usage(self, _mock_llm):
         user = self.register_and_login()
 
-        # chat
+        # Se crea primero un chat real porque el endpoint de mensajes siempre necesita un chat previo.
         r_chat = self.client.post(self.CHATS_URL, {"title": "Chat IA"}, format="json")
         self.assertEqual(r_chat.status_code, 201, r_chat.data)
         chat_id = r_chat.data["id"]
 
-        # deja usage controlado
+        # Se fuerza una cuota conocida para comprobar exactamente como cambia tras enviar un mensaje.
         usage = Usage.objects.get(user=user)
         usage.messages_used = 0
         usage.messages_limit = 100

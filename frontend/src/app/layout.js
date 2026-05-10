@@ -48,6 +48,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
+    // Layout global de Next.js: aplica fuentes, cabecera fija, area principal y pie comun.
     <html lang="es">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <div className="app-shell">

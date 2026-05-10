@@ -8,6 +8,7 @@
 </head>
 <body>
   <div class="page-wrapper">
+    <!-- Cabecera comun con la practica de login para mantener continuidad visual. -->
     <header class="site-header">
       <h1>Mi aplicación</h1>
     </header>
@@ -16,6 +17,7 @@
       <div class="container">
         <h2>Registro</h2>
 
+        <!-- Formulario de alta; la validacion y el envio se gestionan desde register.js. -->
         <form id="registerForm">
           <label for="username">Usuario</label>
           <input type="text" id="username" name="username" required>
@@ -32,6 +34,7 @@
           <button type="submit">Registrarse</button>
         </form>
 
+        <!-- Espacio donde se mostraran validaciones locales y errores devueltos por el backend. -->
         <p id="registerMessage" class="message"></p>
 
         <p><a href="login.html">¿Ya tienes cuenta? Inicia sesión</a></p>
@@ -43,6 +46,7 @@
     </footer>
   </div>
 
+  <!-- Se inserta al final para enlazar handlers cuando el HTML ya esta renderizado. -->
   <script src="register.js"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@ import sys
 
 def main():
     """Run administrative tasks."""
+    # Punto de entrada habitual para comandos de Django: runserver, migrate, test, etc.
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'restApi.settings')
     try:
         from django.core.management import execute_from_command_line

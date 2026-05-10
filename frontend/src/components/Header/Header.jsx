@@ -9,6 +9,7 @@ import { isAuthenticated, onAuthChange } from "@/lib/storage";
 import styles from "./styles.module.css";
 
 function getLinkClass(currentPath, href, baseClass, activeClass) {
+  // Centraliza la logica visual del enlace activo para no repetir condiciones en cada link.
   return currentPath === href ? `${baseClass} ${activeClass}` : baseClass;
 }
 
@@ -18,6 +19,8 @@ export default function Header() {
   const [authenticated, setAuthenticated] = useState(false);
 
   useEffect(() => {
+    // El header escucha cambios de sesion para actualizar el menu
+    // aunque el login o logout ocurran desde otra pantalla.
     const syncAuth = () => setAuthenticated(isAuthenticated());
 
     syncAuth();
@@ -25,11 +28,13 @@ export default function Header() {
   }, []);
 
   function handleLogout() {
+    // Tras cerrar sesion se redirige al login para evitar que el usuario permanezca en rutas privadas.
     logoutUser();
     router.push("/login");
   }
 
   return (
+    // La cabecera cambia sus acciones segun el usuario este autenticado o no.
     <header className={styles.header}>
       <div className={styles.container}>
         <Link href="/" className={styles.brand}>

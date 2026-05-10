@@ -3,12 +3,15 @@ const REFRESH_TOKEN_KEY = "refreshToken";
 const AUTH_CHANGE_EVENT = "das-auth-change";
 
 function emitAuthChange() {
+  // Este evento permite que distintos componentes reaccionen al login/logout
+  // sin compartir estado global adicional.
   if (typeof window === "undefined") return;
 
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 }
 
 export function saveSession({ access, refresh }) {
+  // Se guardan los tokens por separado para poder renovar la sesion cuando caduque el access.
   if (typeof window === "undefined") return;
 
   if (access) {
@@ -35,6 +38,7 @@ export function getRefreshToken() {
 }
 
 export function clearSession() {
+  // Se eliminan ambos tokens y se avisa a la interfaz para que actualice menus y rutas.
   if (typeof window === "undefined") return;
 
   localStorage.removeItem(ACCESS_TOKEN_KEY);
@@ -47,6 +51,7 @@ export function isAuthenticated() {
 }
 
 export function onAuthChange(callback) {
+  // Se escuchan tanto cambios internos como cambios entre pestañas del navegador.
   if (typeof window === "undefined") {
     return () => {};
   }
@@ -63,6 +68,7 @@ export function onAuthChange(callback) {
 }
 
 export function saveToken(token) {
+  // Compatibilidad con codigo que todavia usa nombres antiguos.
   saveSession({ access: token });
 }
 

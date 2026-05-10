@@ -36,6 +36,7 @@ export default function ProfilePage() {
   const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
+    // La vista de perfil es privada; si no hay sesion se redirige antes de cargar datos.
     if (!isAuthenticated()) {
       router.replace("/login");
       return;
@@ -45,6 +46,7 @@ export default function ProfilePage() {
 
     async function loadData() {
       try {
+        // Perfil y uso se cargan en paralelo porque ambas piezas se muestran juntas en la pagina.
         const [profileData, usageData] = await Promise.all([getProfile(), getUsage()]);
 
         if (!active) return;
@@ -59,6 +61,7 @@ export default function ProfilePage() {
         if (!active) return;
 
         if (error?.status === 401) {
+          // Si el token ya no es valido, se limpia la sesion y se fuerza nuevo login.
           clearSession();
           router.replace("/login");
           return;
@@ -80,6 +83,7 @@ export default function ProfilePage() {
   }, [router]);
 
   const remainingMessages = useMemo(() => {
+    // Este dato es derivado: no se guarda aparte para evitar inconsistencias con usage.
     if (!usage) return null;
 
     return Math.max(usage.messages_limit - usage.messages_used, 0);
@@ -88,6 +92,7 @@ export default function ProfilePage() {
   function handleProfileChange(event) {
     const { name, value } = event.target;
 
+    // Mantiene el formulario controlado y limpia mensajes antiguos al editar.
     setProfile((currentProfile) => ({ ...currentProfile, [name]: value }));
     setProfileErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
     setProfileMessage("");
@@ -96,6 +101,7 @@ export default function ProfilePage() {
   function handlePasswordChange(event) {
     const { name, value } = event.target;
 
+    // La contraseña nueva no se mezcla con profile para separar responsabilidades y errores.
     setPasswordValues((currentValues) => ({ ...currentValues, [name]: value }));
     setPasswordErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
     setPasswordMessage("");
@@ -104,6 +110,7 @@ export default function ProfilePage() {
   async function handleProfileSubmit(event) {
     event.preventDefault();
 
+    // Antes de guardar, se repiten en cliente las reglas basicas del backend.
     const nextErrors = {
       username: validateUsername(profile.username),
       email: validateEmail(profile.email),
@@ -134,6 +141,7 @@ export default function ProfilePage() {
       setProfileMessage("Perfil actualizado correctamente.");
       setProfileMessageType("success");
     } catch (error) {
+      // Si el backend rechaza username o email, esos mensajes se reflejan en sus campos concretos.
       setProfileErrors((currentErrors) => ({ ...currentErrors, ...getFieldErrors(error) }));
       setProfileMessage(getErrorMessage(error, "No se ha podido actualizar el perfil."));
       setProfileMessageType("error");
@@ -145,6 +153,7 @@ export default function ProfilePage() {
   async function handlePasswordSubmit(event) {
     event.preventDefault();
 
+    // La contraseña actual se valida por presencia en cliente; la correccion real la decide el backend.
     const nextErrors = {
       oldPassword: passwordValues.oldPassword
         ? ""
@@ -174,6 +183,7 @@ export default function ProfilePage() {
       setPasswordMessage("Contraseña actualizada correctamente.");
       setPasswordMessageType("success");
     } catch (error) {
+      // El backend usa snake_case y el formulario camelCase, por eso hace falta mapear manualmente.
       const backendErrors = getFieldErrors(error);
 
       setPasswordErrors((currentErrors) => ({
@@ -191,10 +201,12 @@ export default function ProfilePage() {
   }
 
   function retryLoad() {
+    // Recargar la pagina es suficiente porque toda la informacion se obtiene al montar la vista.
     window.location.reload();
   }
 
   if (loading) {
+    // Mientras no llegan perfil y uso, se muestra un estado de carga unificado.
     return (
       <LoadingState
         title="Cargando perfil"
@@ -204,6 +216,7 @@ export default function ProfilePage() {
   }
 
   if (screenError || !profile || !usage) {
+    // Si falta cualquiera de los datos esenciales, se evita renderizar formularios a medias.
     return (
       <ErrorState
         title="No hemos podido cargar tu perfil"
@@ -223,6 +236,7 @@ export default function ProfilePage() {
         </div>
 
         <div className={styles.usageCard}>
+          {/* La tarjeta de uso resume el control de cuota sin mezclarlo con los formularios de perfil. */}
           <p className={styles.usageLabel}>Mensajes restantes</p>
           <p className={styles.usageValue}>{remainingMessages}</p>
           <p className={styles.usageMeta}>

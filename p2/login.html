@@ -8,6 +8,7 @@
 </head>
 <body>
   <div class="page-wrapper">
+    <!-- Cabecera visual simple para mantener una estructura comun en la practica. -->
     <header class="site-header">
       <h1>Mi aplicación</h1>
     </header>
@@ -16,6 +17,7 @@
       <div class="container">
         <h2>Iniciar sesión</h2>
 
+        <!-- Formulario minimo de acceso; la logica vive en login.js. -->
         <form id="loginForm">
           <label for="loginUsername">Usuario</label>
           <input type="text" id="loginUsername" name="loginUsername" required>
@@ -26,6 +28,7 @@
           <button type="submit">Entrar</button>
         </form>
 
+        <!-- Zona reservada para mensajes dinamicos de error o exito. -->
         <p id="loginMessage" class="message"></p>
 
         <p><a href="register.html">Crear una cuenta</a></p>
@@ -37,6 +40,7 @@
     </footer>
   </div>
 
+  <!-- El script se carga al final para que el DOM del formulario ya exista al buscarlo. -->
   <script src="login.js"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 #
 
 SYS_PROMPT: List[Dict[str, str]] = [
+    # El prompt del sistema fija el tono general del asistente para todas las conversaciones.
     {"role": "system", "content": "Eres un asistente útil que responde en español."},
 ]
 
@@ -27,6 +28,8 @@ def call_llm(messages: List[Dict[str, str]]) -> str:
     """
     client = ollama.Client(host=OLLAMA_HOST)
 
+    # El historial real del chat se complementa aqui con el mensaje de sistema
+    # para no obligar a almacenarlo como si fuera una intervencion del usuario.
     messages_with_promt = SYS_PROMPT + messages
 
     response = client.chat(

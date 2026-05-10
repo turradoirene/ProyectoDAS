@@ -9,6 +9,8 @@ User = get_user_model()
 
 @receiver(post_save, sender=User)
 def create_usage_for_user(sender, instance, created, **kwargs):
+    # Al crear un usuario nuevo se asegura automaticamente su registro de cuota,
+    # para que el chat pueda consultar usage sin pasos manuales posteriores.
     if created:
         Usage.objects.get_or_create(
             user=instance,

@@ -10,6 +10,7 @@ export default function Home() {
   const [authenticated, setAuthenticated] = useState(false);
 
   useEffect(() => {
+    // La portada adapta sus llamadas a la accion segun el estado de sesion actual.
     const syncAuth = () => setAuthenticated(isAuthenticated());
 
     syncAuth();
@@ -27,6 +28,7 @@ export default function Home() {
 
         <div className={styles.actions}>
           {authenticated ? (
+            // Si ya hay sesion abierta, la portada prioriza accesos directos al uso real de la app.
             <>
               <Link href="/profile" className={styles.primaryAction}>
                 Ir a mi perfil
@@ -36,6 +38,7 @@ export default function Home() {
               </Link>
             </>
           ) : (
+            // Si no hay sesion, la portada actua como punto de entrada a autenticacion.
             <>
               <Link href="/login" className={styles.primaryAction}>
                 Iniciar sesión
@@ -49,6 +52,7 @@ export default function Home() {
       </div>
 
       <div className={styles.grid}>
+        {/* Estas tarjetas resumen las tres capacidades principales de la aplicacion. */}
         <article className={styles.card}>
           <h3 className={styles.cardTitle}>Acceso</h3>
           <p className={styles.cardText}>Inicia sesión o crea tu cuenta para continuar.</p>

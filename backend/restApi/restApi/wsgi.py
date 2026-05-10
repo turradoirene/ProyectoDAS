@@ -11,6 +11,7 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
+# Define la configuracion por defecto antes de exponer la aplicacion WSGI.
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'restApi.settings')
 
 application = get_wsgi_application()

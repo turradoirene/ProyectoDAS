@@ -24,9 +24,11 @@ function LoginPageContent() {
   const [messageType, setMessageType] = useState("error");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Se lee una query string simple para mostrar feedback tras un registro exitoso.
   const registered = useMemo(() => searchParams.get("registered") === "1", [searchParams]);
 
   useEffect(() => {
+    // Evita que un usuario ya autenticado vuelva a la pantalla de login.
     if (isAuthenticated()) {
       router.replace("/profile");
     }
@@ -42,12 +44,14 @@ function LoginPageContent() {
   function handleChange(event) {
     const { name, value } = event.target;
 
+    // Cada cambio limpia solo el error del campo editado y cualquier mensaje global anterior.
     setValues((currentValues) => ({ ...currentValues, [name]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
     setMessage("");
   }
 
   function validateForm() {
+    // La validacion en cliente es minima; el resto lo confirma el backend.
     return {
       username: validateUsername(values.username),
       password: values.password ? "" : "La contraseña es obligatoria.",
@@ -57,6 +61,7 @@ function LoginPageContent() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    // Primero se valida localmente para evitar peticiones innecesarias.
     const nextErrors = validateForm();
     const hasErrors = Object.values(nextErrors).some(Boolean);
 
@@ -72,6 +77,7 @@ function LoginPageContent() {
     setMessage("");
 
     try {
+      // Si el login es correcto, la sesion queda guardada dentro de loginUser.
       await loginUser({
         username: values.username.trim(),
         password: values.password,
@@ -79,6 +85,7 @@ function LoginPageContent() {
 
       router.push("/profile");
     } catch (error) {
+      // Se combinan errores de campo y mensaje general para cubrir todos los formatos del backend.
       setErrors((currentErrors) => ({ ...currentErrors, ...getFieldErrors(error) }));
       setMessage(getErrorMessage(error, "No se ha podido iniciar sesión."));
       setMessageType("error");
@@ -105,6 +112,7 @@ function LoginPageContent() {
 
 export default function LoginPage() {
   return (
+    // Suspense es necesario porque useSearchParams es asincrono en App Router.
     <Suspense fallback={<section className={styles.page} />}>
       <LoginPageContent />
     </Suspense>

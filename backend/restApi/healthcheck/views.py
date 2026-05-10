@@ -19,7 +19,8 @@ class HealthcheckView(APIView):
         responses={200: "API is running"},
     )
     def get(self, request):
-
+        # Ademas de verificar que Django responde, este healthcheck prueba
+        # la integracion con el servicio LLM devolviendo una respuesta real.
         llm_response = call_llm([
             {"role": "user", "content": "Explícame qué es Docker en pocas líneas."},
         ])

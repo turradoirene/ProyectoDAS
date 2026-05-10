@@ -9,6 +9,7 @@ export default function MessageInput({ disabled, loading, onSend }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    // Se evita enviar contenido vacio o lanzar peticiones duplicadas mientras hay una en curso.
     const trimmedValue = value.trim();
     if (!trimmedValue || disabled || loading) {
       return;
@@ -24,6 +25,7 @@ export default function MessageInput({ disabled, loading, onSend }) {
   const isSubmitDisabled = disabled || loading || value.trim().length === 0;
 
   return (
+    // El formulario se mantiene controlado para limpiar el textarea solo cuando el envio ha tenido exito.
     <form className={styles.form} onSubmit={handleSubmit}>
       <label className={styles.label} htmlFor="chat-message">
         Escribe tu mensaje

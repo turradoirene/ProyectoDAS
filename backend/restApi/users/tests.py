@@ -20,6 +20,7 @@ class UsersAPITests(TestCase):
         self.client = APIClient()
 
     def register(self, username="testuser", email="test@example.com", password="PasswordA1"):
+        # Helper para no repetir el payload valido de registro en cada prueba.
         payload = {
             "username": username,
             "email": email,
@@ -32,9 +33,11 @@ class UsersAPITests(TestCase):
         return self.client.post(self.LOGIN_URL, {"username": username, "password": password}, format="json")
 
     def auth(self, access: str):
+        # Inyecta el JWT en el cliente de test para simular peticiones autenticadas.
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
 
     def create_authed_user(self, username="testuser", email="test@example.com", password="PasswordA1"):
+        # Crea un usuario real y deja el cliente preparado para probar endpoints privados.
         r = self.register(username=username, email=email, password=password)
         self.assertEqual(r.status_code, 201, r.data)
 

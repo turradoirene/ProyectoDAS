@@ -30,6 +30,7 @@ export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    // Si ya existe una sesion, no tiene sentido permitir volver a registrarse desde esta vista.
     if (isAuthenticated()) {
       router.replace("/profile");
     }
@@ -38,12 +39,14 @@ export default function RegisterPage() {
   function handleChange(event) {
     const { name, value } = event.target;
 
+    // Igual que en login, se limpia el error del campo modificado para no dejar mensajes obsoletos.
     setValues((currentValues) => ({ ...currentValues, [name]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
     setMessage("");
   }
 
   function validateForm() {
+    // Se validan los cuatro campos en cliente para dar feedback inmediato antes de llamar a la API.
     return {
       username: validateUsername(values.username),
       email: validateEmail(values.email),
@@ -55,6 +58,7 @@ export default function RegisterPage() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    // El formulario solo envia datos al backend si toda la validacion local esta en verde.
     const nextErrors = validateForm();
     const hasErrors = Object.values(nextErrors).some(Boolean);
 
@@ -78,6 +82,7 @@ export default function RegisterPage() {
 
       router.push("/login?registered=1");
     } catch (error) {
+      // Se traduce la forma de errores del backend al naming usado por el formulario.
       const backendFieldErrors = getFieldErrors(error);
 
       setErrors((currentErrors) => ({

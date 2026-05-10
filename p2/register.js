@@ -1,6 +1,7 @@
 const API_BASE_URL = "http://localhost:8000";
 
 function showMessage(elementId, text, type) {
+  // Reutiliza la misma salida visual para todos los mensajes del formulario.
   const messageElement = document.getElementById(elementId);
   if (!messageElement) return;
 
@@ -9,6 +10,7 @@ function showMessage(elementId, text, type) {
 }
 
 function isValidEmail(email) {
+  // Validacion basica en cliente para no enviar emails claramente invalidos.
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 }
@@ -19,6 +21,7 @@ if (registerForm) {
   registerForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
+    // Los valores se capturan al enviar porque el formulario no esta controlado por JS continuamente.
     const username = document.getElementById("username").value.trim();
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
@@ -42,6 +45,7 @@ if (registerForm) {
     }
 
     try {
+      // Se envian exactamente los campos que espera el serializer de registro del backend.
       const response = await fetch(`${API_BASE_URL}/api/users/register/`, {
         method: "POST",
         headers: {
@@ -58,6 +62,7 @@ if (registerForm) {
       const data = await response.json();
 
       if (!response.ok) {
+        // La respuesta del backend puede traer errores por campo; aqui se transforman en un unico texto legible.
         let errorMessage = "Error al registrar el usuario.";
 
         if (data.username) {
@@ -78,6 +83,7 @@ if (registerForm) {
 
       showMessage("registerMessage", "Usuario registrado correctamente.", "success");
 
+      // Tras mostrar confirmacion, se espera un instante y se lleva al usuario a login.
       setTimeout(() => {
         window.location.href = "login.html";
       }, 1500);

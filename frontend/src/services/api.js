@@ -5,6 +5,8 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
   "",
 );
 
+// Se reutiliza la misma promesa de refresco para evitar lanzar varias
+// peticiones simultaneas cuando varias llamadas reciben un 401 a la vez.
 let refreshRequest = null;
 
 export class ApiError extends Error {
@@ -17,10 +19,13 @@ export class ApiError extends Error {
 }
 
 function buildUrl(path) {
+  // Unifica la construccion de URLs para no repetir barras ni logica de base URL.
   return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 async function parseResponse(response) {
+  // El backend puede devolver JSON, texto plano o respuestas vacias.
+  // Esta funcion normaliza esos tres casos antes de que los consuma la app.
   const rawText = await response.text();
 
   if (!rawText) {
@@ -47,6 +52,8 @@ function prettifyFieldName(field) {
 }
 
 function extractErrorMessage(data, fallbackMessage) {
+  // Se intenta convertir la respuesta del backend a un mensaje legible
+  // para mostrarlo directamente en formularios y pantallas.
   if (!data) {
     return fallbackMessage;
   }
@@ -73,6 +80,8 @@ function extractErrorMessage(data, fallbackMessage) {
 }
 
 export function getFieldErrors(error) {
+  // Convierte errores del backend en un objeto campo -> mensaje para
+  // rellenar facilmente los mensajes de validacion del frontend.
   if (!(error instanceof ApiError) || !error.data || typeof error.data !== "object") {
     return {};
   }
@@ -94,11 +103,13 @@ export async function refreshSession() {
   const refresh = getRefreshToken();
 
   if (!refresh) {
+    // Si no hay refresh token, la sesion ya no se puede recuperar.
     clearSession();
     return null;
   }
 
   if (!refreshRequest) {
+    // Solo la primera peticion inicia el refresco; las demas esperan su resultado.
     refreshRequest = (async () => {
       try {
         const response = await fetch(buildUrl("/api/auth/refresh/"), {
@@ -111,6 +122,7 @@ export async function refreshSession() {
         const data = await parseResponse(response);
 
         if (!response.ok || !data?.access) {
+          // Si el refresco falla, se limpia la sesion para forzar un nuevo login.
           clearSession();
           return null;
         }
@@ -137,6 +149,8 @@ export async function apiRequest(
   path,
   { method = "GET", body, headers = {}, auth = false, retryOnUnauthorized = true } = {},
 ) {
+  // Esta funcion centraliza todas las llamadas HTTP de la aplicacion:
+  // prepara cabeceras, adjunta JWT y gestiona reintentos tras expirar el access token.
   const requestHeaders = new Headers(headers);
   const requestBody = body === undefined ? undefined : JSON.stringify(body);
 
@@ -160,6 +174,8 @@ export async function apiRequest(
   });
 
   if (auth && response.status === 401 && retryOnUnauthorized) {
+    // Si el token de acceso ha caducado, se intenta refrescar una vez
+    // y se repite la peticion original con el nuevo token.
     const refreshedAccessToken = await refreshSession();
 
     if (refreshedAccessToken) {
@@ -176,6 +192,8 @@ export async function apiRequest(
   const data = await parseResponse(response);
 
   if (!response.ok) {
+    // Se lanza un error enriquecido para que cada pantalla decida
+    // si mostrar mensaje global, errores de campo o redireccionar.
     throw new ApiError(
       extractErrorMessage(data, "No se ha podido completar la operación."),
       response.status,

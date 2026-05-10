@@ -6,6 +6,7 @@ from django.db import models
 
 
 class Chat(models.Model):
+    # Cada chat pertenece a un unico usuario y se elimina si ese usuario desaparece.
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="chats"
     )
@@ -17,6 +18,7 @@ class Chat(models.Model):
 
 
 class ChatMessage(models.Model):
+    # Los roles permiten reconstruir el historial exactamente como lo necesita la IA.
     ROLE_USER = "user"
     ROLE_ASSISTANT = "assistant"
     ROLE_SYSTEM = "system"

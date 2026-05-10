@@ -1,6 +1,7 @@
 const API_BASE_URL = "http://localhost:8000";
 
 function showMessage(elementId, text, type) {
+  // Centraliza la forma de pintar mensajes de exito o error debajo del formulario.
   const messageElement = document.getElementById(elementId);
   if (!messageElement) return;
 
@@ -14,6 +15,7 @@ if (loginForm) {
   loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
+    // Se leen los valores actuales del formulario justo al enviar para validar y construir la peticion.
     const username = document.getElementById("loginUsername").value.trim();
     const password = document.getElementById("loginPassword").value;
 
@@ -25,6 +27,7 @@ if (loginForm) {
     }
 
     try {
+      // El login delega en el endpoint JWT del backend.
       const response = await fetch(`${API_BASE_URL}/api/auth/login/`, {
         method: "POST",
         headers: {
@@ -48,6 +51,7 @@ if (loginForm) {
       }
 
       if (data.access) {
+        // Se guardan tokens en localStorage para reutilizarlos en paginas posteriores.
         localStorage.setItem("access", data.access);
       }
 
@@ -57,6 +61,7 @@ if (loginForm) {
 
       showMessage("loginMessage", "Login correcto.", "success");
 
+      // Redireccion desactivada para poder comprobar visualmente el mensaje de exito.
       // window.location.href = "index.html";
 
     } catch (error) {

@@ -1,6 +1,8 @@
 import { apiRequest } from "@/services/api";
 
 function normalizeChat(chat) {
+  // Se homogeniza el formato de cada chat para que la UI no dependa
+  // de campos opcionales ni de respuestas incompletas del backend.
   return {
     id: chat.id,
     title: chat.title || "",
@@ -10,6 +12,8 @@ function normalizeChat(chat) {
 }
 
 function buildSyntheticMessages(chatId, content, response) {
+  // El backend solo devuelve el texto de la respuesta, asi que el frontend
+  // reconstruye ambos mensajes para mantener la conversacion visible al instante.
   const now = new Date().toISOString();
 
   return {
@@ -29,6 +33,7 @@ function buildSyntheticMessages(chatId, content, response) {
 }
 
 export async function getChats() {
+  // La lista inicial del sidebar siempre se devuelve en un formato estable.
   const payload = await apiRequest("/api/chats/", { auth: true });
   return Array.isArray(payload) ? payload.map(normalizeChat) : [];
 }
@@ -56,6 +61,8 @@ export async function deleteChat(chatId) {
 }
 
 export async function sendMessage(chatId, content) {
+  // Esta funcion encapsula el envio al endpoint y adapta la respuesta
+  // al modelo de datos que espera la ventana de chat.
   const payload = await apiRequest(`/api/chats/${chatId}/messages/`, {
     method: "POST",
     body: { content },

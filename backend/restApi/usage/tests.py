@@ -15,6 +15,7 @@ class UsageAPITests(TestCase):
         self.client = APIClient()
 
     def create_authed(self, username="testuser", email="test@example.com", password="PasswordA1"):
+        # Helper de autenticacion para centrarse luego en la forma de la respuesta de usage.
         r = self.client.post(
             self.REGISTER_URL,
             {"username": username, "email": email, "password": password, "password2": password},

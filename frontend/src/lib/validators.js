@@ -1,4 +1,5 @@
 export function validateUsername(username) {
+  // Validacion minima en cliente para evitar peticiones innecesarias.
   const value = username.trim();
 
   if (!value) {
@@ -9,6 +10,7 @@ export function validateUsername(username) {
 }
 
 export function validateEmail(email) {
+  // Se aplica una validacion basica de formato antes de delegar en el backend.
   const value = email.trim();
 
   if (!value) {
@@ -25,6 +27,7 @@ export function validateEmail(email) {
 }
 
 export function validatePassword(password) {
+  // Las reglas replican las restricciones principales del backend para dar feedback inmediato.
   if (!password) {
     return "La contraseña es obligatoria.";
   }
@@ -45,6 +48,7 @@ export function validatePassword(password) {
 }
 
 export function validateConfirmPassword(password, confirmPassword) {
+  // Este chequeo solo tiene sentido en formularios que piden confirmacion explicita.
   if (!confirmPassword) {
     return "Debes confirmar la contraseña.";
   }

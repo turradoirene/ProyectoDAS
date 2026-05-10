@@ -20,6 +20,7 @@ class ChatListCreateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        # El listado solo devuelve los chats del usuario autenticado, ordenados del mas reciente al mas antiguo.
         chats = request.user.chats.all().order_by("-created_at")
         serializer = ChatSerializer(chats, many=True)
         return Response(serializer.data)
@@ -29,7 +30,7 @@ class ChatListCreateView(APIView):
         responses=ChatSerializer,
     )
     def post(self, request):
-
+        # Crear un chat vacio permite abrir una nueva conversacion incluso antes de enviar el primer mensaje.
         serializer = CreateChatSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -50,11 +51,13 @@ class ChatDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, chat_id):
+        # get_object_or_404 garantiza a la vez existencia del chat y pertenencia al usuario actual.
         chat = get_object_or_404(Chat, id=chat_id, user=request.user)
         serializer = ChatSerializer(chat)
         return Response(serializer.data)
 
     def delete(self, request, chat_id):
+        # El borrado se restringe tambien por propietario para que un usuario no pueda borrar chats ajenos.
         chat = get_object_or_404(Chat, id=chat_id, user=request.user)
         chat.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -71,6 +74,8 @@ class SendMessageView(APIView):
         responses={200: dict},
     )
     def post(self, request, chat_id):
+        # Este endpoint concentra el flujo completo de una interaccion:
+        # validar entrada, guardar mensaje humano, consultar IA, guardar respuesta y actualizar cuota.
         serializer = SendMessageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -81,6 +86,7 @@ class SendMessageView(APIView):
 
         usage = user.usage
         if usage.messages_used >= usage.messages_limit:
+            # El limite se comprueba antes de llamar al modelo para no consumir recursos innecesarios.
             return Response(
                 {"error": "Message limit reached"},
                 status=status.HTTP_403_FORBIDDEN,
@@ -88,6 +94,8 @@ class SendMessageView(APIView):
 
         try:
             with transaction.atomic():
+                # La transaccion evita dejar la conversacion a medias
+                # si falla cualquiera de los pasos posteriores.
                 ChatMessage.objects.create(
                     chat=chat,
                     role=ChatMessage.ROLE_USER,
@@ -95,10 +103,12 @@ class SendMessageView(APIView):
                 )
 
                 if not chat.title:
+                    # Si el chat nace sin titulo, el primer mensaje sirve como resumen rapido.
                     chat.title = content[:60].strip()
                     chat.save(update_fields=["title"])
 
                 messages = chat.messages.order_by("created_at")
+                # Se reconstruye el historial en el formato exacto que espera el servicio LLM.
                 llm_messages = [
                     {"role": msg.role, "content": msg.content}
                     for msg in messages
@@ -113,8 +123,10 @@ class SendMessageView(APIView):
                 )
 
                 usage.messages_used += 1
+                # Solo se incrementa el contador si todo el intercambio ha terminado correctamente.
                 usage.save(update_fields=["messages_used"])
         except Exception:
+            # Se ocultan detalles internos del proveedor y se devuelve un error estable al frontend.
             return Response(
                 {"error": "Unable to get a response from the model"},
                 status=status.HTTP_502_BAD_GATEWAY,

@@ -12,6 +12,7 @@ export default function ProfileForm({
   onSubmit,
 }) {
   return (
+    // Formulario dedicado a editar datos basicos del usuario autenticado.
     <section className={styles.card}>
       <div className={styles.header}>
         <span className={styles.eyebrow}>Perfil</span>

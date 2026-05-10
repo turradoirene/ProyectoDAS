@@ -38,10 +38,13 @@ export default function ChatPage() {
   const chatsRef = useRef([]);
 
   useEffect(() => {
+    // La ref permite consultar el chat seleccionado dentro de callbacks asincronos
+    // sin depender de cierres antiguos de React.
     selectedChatIdRef.current = selectedChatId;
   }, [selectedChatId]);
 
   useEffect(() => {
+    // Se guarda tambien la lista actual para poder usarla tras awaits prolongados.
     chatsRef.current = chats;
   }, [chats]);
 
@@ -54,6 +57,7 @@ export default function ChatPage() {
   };
 
   const loadChatDetail = async (chatId) => {
+    // Carga el historial de un chat concreto y actualiza la copia almacenada en sidebar.
     setLoadingMessages(true);
     clearError("messages");
 
@@ -61,6 +65,7 @@ export default function ChatPage() {
       const chat = await getChatDetail(chatId);
 
       if (selectedChatIdRef.current !== chatId) {
+        // Si el usuario cambio de chat mientras llegaba la respuesta, se descarta ese resultado.
         return;
       }
 
@@ -76,6 +81,7 @@ export default function ChatPage() {
       }
 
       if (error?.status === 401) {
+        // Cualquier endpoint protegido puede obligar a expulsar al usuario si la sesion ya no vale.
         clearSession();
         router.replace("/login");
         return;
@@ -91,6 +97,7 @@ export default function ChatPage() {
   };
 
   const handleSelectChat = async (chatId) => {
+    // Evita recargar un chat que ya esta abierto.
     if (chatId === selectedChatIdRef.current) {
       return;
     }
@@ -101,6 +108,7 @@ export default function ChatPage() {
   };
 
   useEffect(() => {
+    // Carga inicial: lista de chats y, si existe alguno, detalle del primero o del previamente seleccionado.
     if (!isAuthenticated()) {
       router.replace("/login");
       return;
@@ -127,6 +135,7 @@ export default function ChatPage() {
           ? selectedChatIdRef.current
           : (chatList[0]?.id ?? null);
 
+        // Si el chat seleccionado ya no existe, se cae al primero disponible.
         selectedChatIdRef.current = nextSelectedChatId;
         setSelectedChatId(nextSelectedChatId);
 
@@ -199,6 +208,7 @@ export default function ChatPage() {
   }, [router]);
 
   const handleCreateChat = async () => {
+    // Crear un chat lo inserta al principio y lo deja listo para empezar a escribir.
     setCreatingChat(true);
     clearError("create");
 
@@ -223,6 +233,7 @@ export default function ChatPage() {
   };
 
   const handleDeleteChat = async (chatId) => {
+    // Si se borra el chat activo, se selecciona automaticamente el siguiente disponible.
     setDeletingChatId(chatId);
     clearError("delete");
     clearError("messages");
@@ -261,10 +272,12 @@ export default function ChatPage() {
     const trimmedContent = content.trim();
     const activeChatId = selectedChatIdRef.current;
 
+    // Se bloquean envios vacios, sin chat activo o mientras ya se esta esperando otra respuesta.
     if (!trimmedContent || !activeChatId || sendingMessage) {
       return;
     }
 
+    // Mensaje temporal para que el usuario vea su envio antes de recibir confirmacion del backend.
     const tempId = `temp-${Date.now()}`;
     const optimisticMessage = {
       id: tempId,
@@ -282,6 +295,7 @@ export default function ChatPage() {
       const result = await sendMessage(activeChatId, trimmedContent);
 
       if (selectedChatIdRef.current === activeChatId) {
+        // Se sustituye el mensaje optimista por los mensajes definitivos ya normalizados.
         setMessages((currentMessages) => {
           const withoutOptimistic = currentMessages.filter(
             (message) => message.id !== tempId,
@@ -296,6 +310,7 @@ export default function ChatPage() {
         currentChats.map((chat) =>
           chat.id === activeChatId
             ? {
+                // Si el chat nace sin titulo, se usa el primer mensaje como resumen automatico.
                 ...chat,
                 title: chat.title || trimmedContent.slice(0, 48),
                 messages: [...(chat.messages ?? []), result.userMessage, result.assistantMessage]
@@ -314,6 +329,7 @@ export default function ChatPage() {
       }
 
       if (selectedChatIdRef.current === activeChatId) {
+        // Si falla el envio, se revierte el mensaje optimista para no dejar informacion falsa en pantalla.
         setMessages((currentMessages) =>
           currentMessages.filter((message) => message.id !== tempId),
         );
@@ -327,6 +343,7 @@ export default function ChatPage() {
 
   return (
     <main className={styles.page}>
+      {/* La pagina se divide en sidebar de navegacion y ventana principal de conversacion. */}
       <div className={styles.shell}>
         <ChatSidebar
           chats={chats}

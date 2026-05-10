@@ -12,6 +12,8 @@ export default function PasswordForm({
   onSubmit,
 }) {
   return (
+    // Este formulario separa la gestion de contraseña del perfil general
+    // porque sus validaciones y mensajes de error son distintos.
     <section className={styles.card}>
       <div className={styles.header}>
         <span className={styles.eyebrow}>Seguridad</span>

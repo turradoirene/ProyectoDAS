@@ -3,6 +3,7 @@
 import styles from "./styles.module.css";
 
 function formatDate(value) {
+  // La fecha del sidebar se presenta resumida para que quepa junto al titulo del chat.
   if (!value) {
     return "";
   }
@@ -33,6 +34,8 @@ export default function ChatSidebar({
   deletingChatId,
 }) {
   return (
+    // El sidebar concentra las acciones de gestion de conversaciones:
+    // listar, seleccionar, crear y borrar chats.
     <aside className={styles.sidebar}>
       <div className={styles.header}>
         <div>
@@ -60,6 +63,7 @@ export default function ChatSidebar({
         {loading ? (
           <div className={styles.stateBox}>Cargando chats...</div>
         ) : chats.length === 0 ? (
+          // Estado vacio inicial cuando el usuario aun no ha creado conversaciones.
           <div className={styles.stateBox}>
             <p className={styles.emptyTitle}>Todavía no tienes chats</p>
             <p className={styles.emptyText}>Crea uno nuevo para empezar a conversar.</p>
@@ -67,6 +71,8 @@ export default function ChatSidebar({
         ) : (
           <ul className={styles.chatList}>
             {chats.map((chat) => {
+              // Se usa el ultimo mensaje como resumen rapido y, si no existe,
+              // se cae al titulo o a un texto por defecto.
               const isSelected = chat.id === selectedChatId;
               const preview =
                 chat.messages?.[chat.messages.length - 1]?.content ||
@@ -79,6 +85,7 @@ export default function ChatSidebar({
                     className={`${styles.chatItem} ${isSelected ? styles.chatItemActive : ""}`}
                     onClick={() => onSelectChat(chat.id)}
                   >
+                    {/* Este boton cambia el chat activo y hace que la ventana cargue su detalle. */}
                     <div className={styles.chatMeta}>
                       <span className={styles.chatName}>{chat.title || "Chat sin título"}</span>
                       <span className={styles.chatDate}>{formatDate(chat.created_at)}</span>
@@ -94,6 +101,7 @@ export default function ChatSidebar({
                     disabled={deletingChatId === chat.id}
                     aria-label={`Borrar chat ${chat.title || chat.id}`}
                   >
+                    {/* El borrado se deshabilita mientras ese chat concreto se esta eliminando. */}
                     {deletingChatId === chat.id ? "..." : "Borrar"}
                   </button>
                 </li>

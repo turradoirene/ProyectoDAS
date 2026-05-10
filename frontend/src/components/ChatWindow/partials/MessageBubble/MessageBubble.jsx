@@ -3,6 +3,7 @@
 import styles from "./styles.module.css";
 
 function formatTime(value) {
+  // La hora se formatea en cliente para no depender de un texto precalculado en backend.
   if (!value) {
     return "";
   }
@@ -18,6 +19,7 @@ function formatTime(value) {
 }
 
 export default function MessageBubble({ message }) {
+  // La apariencia cambia segun el rol para distinguir claramente usuario y asistente.
   const isUser = message.role === "user";
 
   return (

@@ -14,6 +14,8 @@ export default function AuthForm({
   onChange,
   onSubmit,
 }) {
+  // Un mismo componente cubre login y registro; solo cambia campos,
+  // textos y llamadas del contenedor que lo usa.
   const isRegister = mode === "register";
 
   return (
@@ -23,6 +25,7 @@ export default function AuthForm({
         <h2 className={styles.title}>{isRegister ? "Crear cuenta" : "Iniciar sesión"}</h2>
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
+          {/* Los errores se pintan campo a campo para mezclar validacion local y respuesta del backend. */}
           <label className={styles.field}>
             <span>Usuario</span>
             <input
@@ -82,6 +85,7 @@ export default function AuthForm({
           ) : null}
 
           {message ? (
+            // Mensaje global para casos no ligados a un solo campo: exito de registro, credenciales invalidas, etc.
             <p className={messageType === "success" ? styles.success : styles.errorBanner}>
               {message}
             </p>
@@ -107,6 +111,7 @@ export default function AuthForm({
       </div>
 
       <aside className={styles.sidePanel}>
+        {/* Panel lateral puramente informativo para contextualizar la accion principal del formulario. */}
         <span className={styles.panelEyebrow}>{isRegister ? "Registro" : "Acceso"}</span>
         <h3 className={styles.panelTitle}>
           {isRegister ? "Empieza a usar tu cuenta" : "Vuelve a tus conversaciones"}

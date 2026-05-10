@@ -6,10 +6,12 @@ from django.utils import timezone
 
 
 def default_reset_date():
+    # La cuota se reinicia 30 dias despues de crear el registro de uso.
     return timezone.localdate() + timedelta(days=30)
 
 
 class Usage(models.Model):
+    # Relacion uno a uno: cada usuario tiene un unico contador de uso asociado.
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="usage"
     )

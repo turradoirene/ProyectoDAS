@@ -13,6 +13,7 @@ export default function ChatWindow({
   hasChats,
   onSendMessage,
 }) {
+  // Si el chat no tiene titulo aun, se muestra un texto neutro en cabecera.
   const title = activeChat?.title || "Nuevo chat";
 
   return (
@@ -28,6 +29,8 @@ export default function ChatWindow({
 
       <div className={styles.body}>
         {error && (
+          // Los errores de carga y de envio se muestran dentro de la ventana
+          // porque afectan directamente a la conversacion actual.
           <div className={styles.errorBox} role="alert">
             {error}
           </div>
