@@ -14,6 +14,10 @@ import { changePassword, getProfile, updateProfile } from "@/services/user";
 import { getUsage } from "@/services/usage";
 import styles from "./profile.module.css";
 
+// PAGINA: Perfil (`/profile`).
+// VISUALMENTE: es la zona de configuracion de la cuenta. Arriba hay una cabecera
+// con el titulo de la pantalla y una tarjeta con el uso de mensajes. Debajo
+// aparecen dos formularios: uno para editar usuario/email y otro para cambiar contraseña.
 const INITIAL_PASSWORDS = {
   oldPassword: "",
   newPassword: "",
@@ -21,10 +25,20 @@ const INITIAL_PASSWORDS = {
 
 export default function ProfilePage() {
   const router = useRouter();
+
+  // ESTADO DE DATOS:
+  // - `profile`: datos actuales del usuario.
+  // - `usage`: cuota o consumo de mensajes.
+  // - `loading`: controla la pantalla de carga inicial.
+  // - `screenError`: error grande de la vista completa.
   const [profile, setProfile] = useState(null);
   const [usage, setUsage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [screenError, setScreenError] = useState("");
+
+  // ESTADO DE LOS DOS FORMULARIOS:
+  // Se separan errores y mensajes de perfil y contraseña para que cada bloque
+  // funcione de forma independiente dentro de la misma pagina.
   const [profileErrors, setProfileErrors] = useState({});
   const [passwordErrors, setPasswordErrors] = useState({});
   const [profileMessage, setProfileMessage] = useState("");
@@ -47,10 +61,12 @@ export default function ProfilePage() {
     async function loadData() {
       try {
         // Perfil y uso se cargan en paralelo porque ambas piezas se muestran juntas en la pagina.
+        // Asi la pantalla tarda menos y solo usa un ciclo de carga principal.
         const [profileData, usageData] = await Promise.all([getProfile(), getUsage()]);
 
         if (!active) return;
 
+        // Se adapta la respuesta del backend al shape concreto que esperan los formularios.
         setProfile({
           username: profileData.username ?? "",
           email: profileData.email ?? "",
@@ -78,6 +94,8 @@ export default function ProfilePage() {
     loadData();
 
     return () => {
+      // Esta bandera evita actualizar estado si el usuario sale de la pagina
+      // antes de que terminen las peticiones asincronas.
       active = false;
     };
   }, [router]);
@@ -93,6 +111,7 @@ export default function ProfilePage() {
     const { name, value } = event.target;
 
     // Mantiene el formulario controlado y limpia mensajes antiguos al editar.
+    // Solo toca el bloque de perfil; la parte de contraseña no se altera.
     setProfile((currentProfile) => ({ ...currentProfile, [name]: value }));
     setProfileErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
     setProfileMessage("");
@@ -111,6 +130,7 @@ export default function ProfilePage() {
     event.preventDefault();
 
     // Antes de guardar, se repiten en cliente las reglas basicas del backend.
+    // Esto da feedback rapido al usuario y evita peticiones obvias con datos vacios o invalidos.
     const nextErrors = {
       username: validateUsername(profile.username),
       email: validateEmail(profile.email),
@@ -129,6 +149,8 @@ export default function ProfilePage() {
     setProfileMessage("");
 
     try {
+      // Se hace PUT al endpoint de perfil y, si sale bien, se actualiza el formulario
+      // con la respuesta confirmada por el backend.
       const updatedProfile = await updateProfile({
         username: profile.username.trim(),
         email: profile.email.trim(),
@@ -154,6 +176,7 @@ export default function ProfilePage() {
     event.preventDefault();
 
     // La contraseña actual se valida por presencia en cliente; la correccion real la decide el backend.
+    // La nueva contraseña, en cambio, si reutiliza la validacion local definida en `lib/validators`.
     const nextErrors = {
       oldPassword: passwordValues.oldPassword
         ? ""
@@ -174,6 +197,8 @@ export default function ProfilePage() {
     setPasswordMessage("");
 
     try {
+      // Ojo al mapeo: el backend usa snake_case, asi que aqui se traduce
+      // desde los nombres del formulario (`oldPassword`, `newPassword`).
       await changePassword({
         old_password: passwordValues.oldPassword,
         new_password: passwordValues.newPassword,
@@ -228,13 +253,18 @@ export default function ProfilePage() {
   }
 
   return (
+    // ESTRUCTURA VISUAL DE LA PAGINA:
+    // 1. `hero`: cabecera con titulo y tarjeta de uso.
+    // 2. `grid`: dos formularios independientes, perfil y contraseña.
     <section className={styles.page}>
+      {/* Cabecera superior de configuracion. */}
       <div className={styles.hero}>
         <div>
           <span className={styles.eyebrow}>Configuración</span>
           <h1 className={styles.title}>Gestiona tu cuenta</h1>
         </div>
 
+        {/* Tarjeta-resumen de cuota: no edita nada, solo informa del uso actual. */}
         <div className={styles.usageCard}>
           {/* La tarjeta de uso resume el control de cuota sin mezclarlo con los formularios de perfil. */}
           <p className={styles.usageLabel}>Mensajes restantes</p>
@@ -251,6 +281,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      {/* Zona principal con los dos bloques editables de la cuenta. */}
       <div className={styles.grid}>
         <ProfileForm
           values={profile}

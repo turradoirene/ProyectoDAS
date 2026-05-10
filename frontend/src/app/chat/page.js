@@ -15,6 +15,10 @@ import {
 } from "@/services/chatService";
 import styles from "./chat.module.css";
 
+// PAGINA: Chat (`/chat`).
+// VISUALMENTE: es la zona principal de conversacion. A la izquierda aparece
+// un sidebar con la lista de chats y botones para crear/borrar, y a la derecha
+// una ventana con el historial del chat activo y el input para enviar mensajes.
 const INITIAL_ERROR_STATE = {
   chats: "",
   messages: "",
@@ -25,6 +29,12 @@ const INITIAL_ERROR_STATE = {
 
 export default function ChatPage() {
   const router = useRouter();
+
+  // ESTADO PRINCIPAL DE LA PANTALLA:
+  // - `chats`: lista del sidebar.
+  // - `selectedChatId`: id del chat abierto ahora mismo.
+  // - `messages`: mensajes que se ven en la ventana derecha.
+  // - los booleanos controlan distintos estados de carga/accion.
   const [chats, setChats] = useState([]);
   const [selectedChatId, setSelectedChatId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -34,6 +44,9 @@ export default function ChatPage() {
   const [creatingChat, setCreatingChat] = useState(false);
   const [deletingChatId, setDeletingChatId] = useState(null);
   const [errors, setErrors] = useState(INITIAL_ERROR_STATE);
+
+  // Estas refs guardan la "ultima version" de ciertos datos para poder leerlos
+  // dentro de callbacks asincronos sin depender del valor cerrado por React.
   const selectedChatIdRef = useRef(null);
   const chatsRef = useRef([]);
 
@@ -49,15 +62,18 @@ export default function ChatPage() {
   }, [chats]);
 
   const setError = (key, message) => {
+    // Centraliza como se escriben errores parciales (`send`, `delete`, `messages`, etc.).
     setErrors((current) => ({ ...current, [key]: message }));
   };
 
   const clearError = (key) => {
+    // Permite limpiar solo una parte del objeto de errores, sin resetear el resto.
     setErrors((current) => ({ ...current, [key]: "" }));
   };
 
   const loadChatDetail = async (chatId) => {
     // Carga el historial de un chat concreto y actualiza la copia almacenada en sidebar.
+    // Esto afecta sobre todo a la columna derecha, donde se pintan los mensajes.
     setLoadingMessages(true);
     clearError("messages");
 
@@ -69,6 +85,8 @@ export default function ChatPage() {
         return;
       }
 
+      // Se actualiza tanto la lista visible de mensajes como la informacion almacenada
+      // del chat dentro de `chats`, para que sidebar y ventana sigan sincronizados.
       setMessages(chat.messages ?? []);
       setChats((currentChats) =>
         currentChats.map((currentChat) =>
@@ -102,8 +120,10 @@ export default function ChatPage() {
       return;
     }
 
+    // Primero se marca visualmente como seleccionado en el sidebar...
     selectedChatIdRef.current = chatId;
     setSelectedChatId(chatId);
+    // ...y luego se cargan sus mensajes reales desde backend.
     await loadChatDetail(chatId);
   };
 
@@ -117,6 +137,8 @@ export default function ChatPage() {
     let cancelled = false;
 
     const loadInitialChats = async () => {
+      // Esta es la "entrada" real a la pantalla: llena el sidebar y decide
+      // que conversacion debe abrirse al entrar.
       setLoadingChats(true);
       clearError("chats");
 
@@ -136,10 +158,12 @@ export default function ChatPage() {
           : (chatList[0]?.id ?? null);
 
         // Si el chat seleccionado ya no existe, se cae al primero disponible.
+        // Esto mantiene estable la UI si el usuario vuelve a la pagina o si la lista ha cambiado.
         selectedChatIdRef.current = nextSelectedChatId;
         setSelectedChatId(nextSelectedChatId);
 
         if (!nextSelectedChatId) {
+          // Caso vacio: el usuario todavia no tiene chats creados.
           setMessages([]);
           clearError("messages");
           return;
@@ -203,6 +227,7 @@ export default function ChatPage() {
     void loadInitialChats();
 
     return () => {
+      // Evita actualizar estado si el componente se desmonta con peticiones aun activas.
       cancelled = true;
     };
   }, [router]);
@@ -214,9 +239,13 @@ export default function ChatPage() {
 
     try {
       const newChat = await createChat();
+
+      // El chat nuevo aparece el primero en el sidebar y pasa a ser el chat activo.
       setChats((currentChats) => [newChat, ...currentChats]);
       selectedChatIdRef.current = newChat.id;
       setSelectedChatId(newChat.id);
+
+      // Se vacian los mensajes porque un chat recien creado aun no tiene historial.
       setMessages([]);
       clearError("messages");
     } catch (error) {
@@ -241,6 +270,7 @@ export default function ChatPage() {
     try {
       await deleteChat(chatId);
 
+      // Se recalcula la lista local sin el chat borrado para reflejar el cambio al instante.
       const updatedChats = chatsRef.current.filter((chat) => chat.id !== chatId);
       setChats(updatedChats);
 
@@ -252,6 +282,7 @@ export default function ChatPage() {
         if (nextSelectedChatId) {
           await loadChatDetail(nextSelectedChatId);
         } else {
+          // Si no quedan chats, la ventana derecha pasa a estado vacio.
           setMessages([]);
         }
       }
@@ -289,6 +320,9 @@ export default function ChatPage() {
     setSendingMessage(true);
     clearError("send");
     clearError("messages");
+
+    // Antes de que responda el backend, se pinta provisionalmente el mensaje del usuario
+    // para que la interfaz se sienta inmediata.
     setMessages((currentMessages) => [...currentMessages, optimisticMessage]);
 
     try {
@@ -311,6 +345,7 @@ export default function ChatPage() {
           chat.id === activeChatId
             ? {
                 // Si el chat nace sin titulo, se usa el primer mensaje como resumen automatico.
+                // Asi el sidebar nunca se queda mostrando un chat "anonimo" tras el primer envio.
                 ...chat,
                 title: chat.title || trimmedContent.slice(0, 48),
                 messages: [...(chat.messages ?? []), result.userMessage, result.assistantMessage]
@@ -342,6 +377,10 @@ export default function ChatPage() {
   };
 
   return (
+    // ESTRUCTURA VISUAL:
+    // `shell` crea una vista de dos columnas:
+    // - izquierda: lista y gestion de chats
+    // - derecha: conversacion activa
     <main className={styles.page}>
       {/* La pagina se divide en sidebar de navegacion y ventana principal de conversacion. */}
       <div className={styles.shell}>
